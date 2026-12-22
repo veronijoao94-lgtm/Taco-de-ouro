@@ -26,7 +26,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sa
 #pw i{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}
 #box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
 canvas{touch-action:none;display:block}
-#fs{grid-row:1/3;grid-column:3;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:6px 10px;font-size:18px;line-height:1}
 #sp{grid-row:1/3;grid-column:4;position:relative;box-sizing:border-box;width:44px;height:44px;border-radius:50%;background:#f4f0e6;border:2px solid var(--ink);touch-action:none}
 #sp i{position:absolute;width:10px;height:10px;border-radius:50%;background:#d62b2b;left:15px;top:15px;pointer-events:none}
 .card input{flex:1;min-width:0;padding:10px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;text-transform:uppercase}
@@ -116,8 +115,12 @@ canvas{touch-action:none;display:block}
 #cuel button[aria-pressed=true]{border-color:#d8b36a}
 #cuel i{flex:1;height:8px;border-radius:4px}
 @media (orientation:landscape) and (max-height:600px){#qc{grid-column:1/3;grid-row:2;min-width:0}}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:#14110e;color:#f4f0e6;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-size:20px;font-weight:700}
+#rot b{display:block;font-size:64px;animation:rg 2s ease-in-out infinite}
+@keyframes rg{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style></head><body>
-<div id='top'><div id="hud"><div id="msg">Sua vez</div><button id="new" aria-label="Menu">☰</button><button id="fs" aria-label="Tela cheia">⛶</button><div id="sp" title="Efeito na branca"><i></i></div><div id="pl"></div></div>
+<div id='top'><div id="hud"><div id="msg">Sua vez</div><button id="new" aria-label="Menu">☰</button><div id="sp" title="Efeito na branca"><i></i></div><div id="pl"></div></div>
 <div id='qc'><button id='cueb'>🎱 Taco</button></div>
 <div id='tray'><div class='side'><div class='av' id='av0'></div><div class='inf'><div class='tn' id='tn0'></div><div class='sl' id='sl0'></div></div></div><div id='tm'><div id='timg' class='av'></div><svg id='tsv' viewBox='0 0 52 52'><rect x='3' y='3' width='46' height='46' rx='7' pathLength='100' fill='none' stroke='rgba(128,128,128,.28)' stroke-width='5'/><rect id='trg' x='3' y='3' width='46' height='46' rx='7' pathLength='100' fill='none' stroke='#3fbf5f' stroke-width='5' stroke-linecap='round' stroke-dasharray='100 100'/></svg></div><div class='side r'><div class='av' id='av1'></div><div class='inf'><div class='tn' id='tn1'></div><div class='sl' id='sl1'></div></div></div></div>
 <div id='srch'><span id='stm'></span><button id='scn'>Cancelar</button></div>
@@ -125,6 +128,7 @@ canvas{touch-action:none;display:block}
 <div id="box"><div id="pw" title="Força da tacada"><i></i></div><canvas id="c"></canvas></div>
 <input id='pf' type='file' accept='image/*' hidden>
 <div id='skins'><div class='card'><h2>Escolha sua foto</h2><div id='skg'></div><button id='skr'>🎲 Sortear outras</button><button id='skf'>📷 Foto do celular</button><button id='skx'>Fechar</button></div></div>
+<div id='rot'><b>📱</b><div>Deite o celular para jogar</div></div>
 <div id='bub' role='status'></div>
 <div id='cues'><div class='card'><h2>Escolha seu taco</h2><div id='cuel' style='display:flex;flex-direction:column;gap:8px'></div><button id='cuex'>Fechar</button></div></div>
 <div id='end'><div class='card'><h1 id='et'></h1><div id='es'></div><button id='rv'>Revanche</button><button id='mn'>Menu</button></div></div>
@@ -449,16 +453,7 @@ function loop(){
 }
 $('new').onclick=()=>{cancelS();if(unsub){unsub();unsub=0}clearTimeout(aiTimer);state='menu';$('menu').style.display='flex'};
 $('join').onclick=()=>join();
-$('fs').onclick=()=>full();
-async function full(){
-  try{
-    const d=document,so=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenOrientation;
-    if(so){const o=await so.orientation();await so.lock({orientation:String(o.type).startsWith('landscape')?'portrait':'landscape'});return}
-    if(d.fullscreenElement){await d.exitFullscreen();if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();return}
-    await d.documentElement.requestFullscreen();
-    if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')
-  }catch(e){hud('Tela cheia indisponível aqui. Funciona no app instalado ou no navegador do celular.')}
-}
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,200));
 $('scn').onclick=()=>cancelS();$('fgo').onclick=()=>goOn();
 function showEnd(m){$('et').textContent=m;$('es').textContent='';$('rv').disabled=false;myRv=oppRv=0;$('end').style.display='flex'}
 function chk(){if(mode==='on'&&my===0&&myRv&&oppRv){myRv=oppRv=0;ended=0;newGame();send({t:'init',st:snap()});begin('')}}
@@ -570,7 +565,7 @@ $('skf').onclick=()=>{
   f.click()
 };
 $('av0').onclick=()=>pick(0);$('av1').onclick=()=>pick(1);$('mav').onclick=()=>pick(0);paintAv($('mav'),myAv,'+');
-const TLIM=15000;
+const TLIM=20000;
 function timerTick(){
   const act=state==='aim'||state==='place'||state==='opp'||state==='ai',k=turn+'|'+shots;
   if(act&&k!==tkey){tkey=k;tstart=Date.now()}

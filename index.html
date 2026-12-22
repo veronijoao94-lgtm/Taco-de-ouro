@@ -26,8 +26,8 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sa
 #pw i{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}
 #box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
 canvas{touch-action:none;display:block}
-#sp{grid-row:1/3;grid-column:4;position:relative;box-sizing:border-box;width:44px;height:44px;border-radius:50%;background:#f4f0e6;border:2px solid var(--ink);touch-action:none}
-#sp i{position:absolute;width:10px;height:10px;border-radius:50%;background:#d62b2b;left:15px;top:15px;pointer-events:none}
+#sp{cursor:pointer;grid-row:1/3;grid-column:4;position:relative;box-sizing:border-box;width:54px;height:54px;border-radius:50%;background:#f4f0e6;border:2px solid var(--ink);touch-action:none}
+#sp i{position:absolute;width:11px;height:11px;border-radius:50%;background:#d62b2b;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .card input{flex:1;min-width:0;padding:10px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;text-transform:uppercase}
 #menu,#found,#end{position:fixed;inset:0;background:rgba(10,8,6,.6);display:flex;align-items:center;justify-content:center;z-index:5;padding:16px}
 .card{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;width:min(320px,100%);display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
@@ -119,9 +119,14 @@ canvas{touch-action:none;display:block}
 #cuel i{flex:1;height:8px;border-radius:4px}
 @media (orientation:landscape) and (max-height:600px){#qc{grid-column:1/3;grid-row:2;min-width:0}}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:#14110e;color:#f4f0e6;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-size:20px;font-weight:700}
+#rot .inst{background:#e8bd5c;color:#1a1208;border:0;border-radius:14px;padding:13px 22px;font:inherit;font-size:17px;font-weight:700}
 #rot b{display:block;font-size:64px;animation:rg 2s ease-in-out infinite}
 @keyframes rg{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#spb{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.75);align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;padding:12px}
+#spbig{position:relative;flex:none;width:min(66vh,66vw,300px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);touch-action:none;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) center/1px 100% no-repeat,linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) center/100% 1px no-repeat,radial-gradient(circle at 35% 30%,#fff,#ece6d6 60%,#bdb6a4)}
+#spbig i{position:absolute;width:9%;height:9%;border-radius:50%;background:#d62b2b;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #fff}
+#spc{width:190px}
 </style></head><body>
 <div id='top'><div id="hud"><div id="msg"></div><div id="sp" title="Efeito na branca"><i></i></div><div id="pl"></div></div>
 <div id='qc'><button id='cueb'>🎱 Taco</button></div>
@@ -131,13 +136,16 @@ canvas{touch-action:none;display:block}
 <div id="box"><div id="pw" title="Força da tacada"><i></i></div><canvas id="c"></canvas></div>
 <input id='pf' type='file' accept='image/*' hidden>
 <div id='skins'><div class='card'><h2>Escolha sua foto</h2><div id='skg'></div><button id='skr'>🎲 Sortear outras</button><button id='skf'>📷 Foto do celular</button><button id='skx'>Fechar</button></div></div>
-<div id='rot'><b>📱</b><div>Deite o celular para jogar</div></div>
+<div id='rot'><b>📱</b><div>Deite o celular para jogar</div><button class='inst' style='display:none;font-size:16px'>📲 Instalar o app</button></div>
+<div id='spb'><div id='spbig'><i></i></div><div class='card' id='spc'><h2>Efeito na bola</h2><button id='spz'>Centralizar</button><button id='spo'>Pronto</button></div></div>
 <div id='lvc'><div class='card'><h2>Sair da partida?</h2><p id='lvt'></p><button id='lvy'>Sair</button><button id='lvn'>Continuar jogando</button></div></div>
 <div id='bub' role='status'></div>
 <div id='cues'><div class='card'><h2>Escolha seu taco</h2><div id='cuel' style='display:flex;flex-direction:column;gap:8px'></div><button id='cuex'>Fechar</button></div></div>
 <div id='end'><div class='card'><h1 id='et'></h1><div id='es'></div><button id='rv'>Revanche</button><button id='mn'>Menu</button></div></div>
 <div id='found'><div class='card'><h1>Adversário encontrado!</h1><div id='fnm'></div><div>Começando em <b id='fcd'>8</b>s</div><button id='fgo'>Jogar agora</button></div></div>
 <div id="menu"><div class="card">
+<div style="text-align:center;font-size:11px;opacity:.55;margin-bottom:4px">versão 22/12 · instalar app</div>
+<button class="inst" style="display:none;width:100%;margin-bottom:10px">📲 Instalar o app</button>
  <div class="logo"><div class="b8"><b>8</b></div><div><h1>Taco de Ouro</h1><p>Mire e puxe a barra de força</p></div></div>
  <div class='nickrow'><div class='av' id='mav' title='Sua foto'></div><input id='nick' placeholder='Seu apelido' maxlength='12'></div>
  <div id='lv'></div>
@@ -464,6 +472,17 @@ function loop(){
   if(state==='watch'){for(let i=0;i<N;i++)sub();if(!moving()){state='sync';if(pend){const e=pend;pend=null;doState(e)}}}
   draw();drawTray();timerTick();requestAnimationFrame(loop);
 }
+let dip=null;
+const jaApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const ehIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const insts=document.querySelectorAll('.inst'),mostra=v=>insts.forEach(b=>b.style.display=v);
+if(ehIos&&!jaApp())mostra('block');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!jaApp())mostra('block')});
+addEventListener('appinstalled',()=>{dip=null;mostra('none')});
+insts.forEach(b=>b.onclick=()=>{
+  if(dip){dip.prompt();dip.userChoice.finally(()=>{dip=null;mostra('none')})}
+  else alert('No iPhone: toque em Compartilhar (quadrado com uma seta) e depois em "Adicionar à Tela de Início".\n\nNo Android: toque nos 3 pontinhos do navegador e em "Instalar app".')
+});
 function toMenu(){cancelS();if(unsub){unsub();unsub=0}clearTimeout(aiTimer);state='menu';$('menu').style.display='flex'}
 const jogando=()=>['aim','place','roll','opp','watch','ai'].includes(state);
 $('new').onclick=()=>{if(!jogando()){toMenu();return}$('lvt').textContent=mode==='on'?'Se sair agora, você perde a partida.':'Se sair agora, a partida termina.';$('lvc').style.display='flex'};
@@ -482,9 +501,14 @@ addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).
 let AC=null,mute=false;
 function snd(f,d,v,type){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+d);g.gain.setValueAtTime(Math.min(v,1)*.4,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
 const spin={x:0,y:0},spEl=$('sp'),dot=spEl.firstChild;let spD=0;
-function spSet(e){const r=spEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1,l=Math.hypot(x,y),k=l>.85?.85/l:1;spin.x=x*k;spin.y=-y*k;dot.style.left=(15+spin.x*13)+'px';dot.style.top=(15-spin.y*13)+'px'}
-spEl.onpointerdown=e=>{spD=1;spEl.setPointerCapture(e.pointerId);spSet(e)};spEl.onpointermove=e=>{if(spD)spSet(e)};spEl.onpointerup=()=>{spD=0};
-spEl.ondblclick=()=>{spin.x=spin.y=0;dot.style.left=dot.style.top='15px'};
+const sb=$('spb'),big=$('spbig'),bdot=big.firstChild;
+function spPos(){dot.style.left=(50+spin.x*30)+'%';dot.style.top=(50-spin.y*30)+'%';bdot.style.left=(50+spin.x*50)+'%';bdot.style.top=(50-spin.y*50)+'%'}
+function spSet(e){const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1,l=Math.hypot(x,y),k=l>.85?.85/l:1;spin.x=x*k;spin.y=-y*k;spPos()}
+spEl.onclick=()=>{spPos();sb.style.display='flex'};
+big.onpointerdown=e=>{spD=1;big.setPointerCapture(e.pointerId);spSet(e)};big.onpointermove=e=>{if(spD)spSet(e)};big.onpointerup=()=>{if(!spD)return;spD=0;setTimeout(()=>{sb.style.display='none'},200)};
+$('spz').onclick=()=>{spin.x=spin.y=0;spPos()};
+$('spo').onclick=()=>{sb.style.display='none'};
+sb.onclick=e=>{if(e.target===sb)sb.style.display='none'};
 const snap=()=>({b:all.map(b=>[b.n,b.x,b.y,b.out?1:0]),g:[pl[0].g,pl[1].g],t:turn,h:inHand?1:0});
 function apply(s){const m=new Map(all.map(b=>[b.n,b]));for(const[n,x,y,o]of s.b){const b=m.get(n);b.x=x;b.y=y;b.out=!!o;b.vx=b.vy=0}for(const b of all){if(b.out&&b!==cue&&!b.fo)b.fo=++fcnt;else if(!b.out)b.fo=0}pl[0].g=s.g[0];pl[1].g=s.g[1];turn=s.t;inHand=!!s.h}
 async function send(e){e.by=my;cnt++;try{await db.doc(gid).update({ev:JSON.stringify(e),n:cnt})}catch(x){hud('Falha de conexão')}}

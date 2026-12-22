@@ -27,7 +27,8 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sa
 #box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
 canvas{touch-action:none;display:block}
 #sp{grid-row:1/3;grid-column:4;position:relative;box-sizing:border-box;width:44px;height:44px;border-radius:50%;background:#f4f0e6;border:2px solid var(--ink);touch-action:none}
-#sp i{position:absolute;width:10px;height:10px;border-radius:50%;background:#d62b2b;left:15px;top:15px;pointer-events:none}
+#sp{pointer-events:none}
+#sp i{display:none!important;position:absolute;width:10px;height:10px;border-radius:50%;background:#d62b2b;left:15px;top:15px;pointer-events:none}
 .card input{flex:1;min-width:0;padding:10px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;text-transform:uppercase}
 #menu,#found,#end{position:fixed;inset:0;background:rgba(10,8,6,.6);display:flex;align-items:center;justify-content:center;z-index:5;padding:16px}
 .card{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;width:min(320px,100%);display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
@@ -37,6 +38,9 @@ canvas{touch-action:none;display:block}
 #end{align-items:flex-end;background:rgba(10,8,6,.3)}
 #end .card{width:100%;max-width:420px;border-radius:16px 16px 0 0}
 #new{padding:6px 11px;font-size:18px;line-height:1}
+#tray #new{flex:none;width:30px;height:30px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+#lvc{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
+#bub{white-space:normal;max-width:80vw;text-align:center}
 #srch{display:none;align-items:center;justify-content:space-between;gap:8px;margin:4px 14px 0;font-size:13px;color:var(--mut)}
 #srch button{background:none;border:1px solid var(--mut);color:var(--ink);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px}
 #rk div{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;border-bottom:1px solid var(--bar)}
@@ -120,15 +124,16 @@ canvas{touch-action:none;display:block}
 @keyframes rg{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style></head><body>
-<div id='top'><div id="hud"><div id="msg">Sua vez</div><button id="new" aria-label="Menu">☰</button><div id="sp" title="Efeito na branca"><i></i></div><div id="pl"></div></div>
+<div id='top'><div id="hud"><div id="msg"></div><div id="sp" title="Efeito na branca"><i></i></div><div id="pl"></div></div>
 <div id='qc'><button id='cueb'>🎱 Taco</button></div>
-<div id='tray'><div class='side'><div class='av' id='av0'></div><div class='inf'><div class='tn' id='tn0'></div><div class='sl' id='sl0'></div></div></div><div id='tm'><div id='timg' class='av'></div><svg id='tsv' viewBox='0 0 52 52'><rect x='3' y='3' width='46' height='46' rx='7' pathLength='100' fill='none' stroke='rgba(128,128,128,.28)' stroke-width='5'/><rect id='trg' x='3' y='3' width='46' height='46' rx='7' pathLength='100' fill='none' stroke='#3fbf5f' stroke-width='5' stroke-linecap='round' stroke-dasharray='100 100'/></svg></div><div class='side r'><div class='av' id='av1'></div><div class='inf'><div class='tn' id='tn1'></div><div class='sl' id='sl1'></div></div></div></div>
+<div id='tray'><div class='side'><button id='new' aria-label='Voltar ao menu'>←</button><div class='av' id='av0'></div><div class='inf'><div class='tn' id='tn0'></div><div class='sl' id='sl0'></div></div></div><div id='tm'><div id='timg' class='av'></div><svg id='tsv' viewBox='0 0 52 52'><rect x='3' y='3' width='46' height='46' rx='7' pathLength='100' fill='none' stroke='rgba(128,128,128,.28)' stroke-width='5'/><rect id='trg' x='3' y='3' width='46' height='46' rx='7' pathLength='100' fill='none' stroke='#3fbf5f' stroke-width='5' stroke-linecap='round' stroke-dasharray='100 100'/></svg></div><div class='side r'><div class='av' id='av1'></div><div class='inf'><div class='tn' id='tn1'></div><div class='sl' id='sl1'></div></div></div></div>
 <div id='srch'><span id='stm'></span><button id='scn'>Cancelar</button></div>
 </div>
 <div id="box"><div id="pw" title="Força da tacada"><i></i></div><canvas id="c"></canvas></div>
 <input id='pf' type='file' accept='image/*' hidden>
 <div id='skins'><div class='card'><h2>Escolha sua foto</h2><div id='skg'></div><button id='skr'>🎲 Sortear outras</button><button id='skf'>📷 Foto do celular</button><button id='skx'>Fechar</button></div></div>
 <div id='rot'><b>📱</b><div>Deite o celular para jogar</div></div>
+<div id='lvc'><div class='card'><h2>Sair da partida?</h2><p id='lvt'></p><button id='lvy'>Sair</button><button id='lvn'>Continuar jogando</button></div></div>
 <div id='bub' role='status'></div>
 <div id='cues'><div class='card'><h2>Escolha seu taco</h2><div id='cuel' style='display:flex;flex-direction:column;gap:8px'></div><button id='cuex'>Fechar</button></div></div>
 <div id='end'><div class='card'><h1 id='et'></h1><div id='es'></div><button id='rv'>Revanche</button><button id='mn'>Menu</button></div></div>
@@ -171,13 +176,14 @@ function newGame(){
   all=[cue,...balls];pl=[{g:null},{g:null}];turn=0;inHand=true;drag=null;placing=false;
   state='place';hud('Escolha onde posicionar a branca, atrás da linha');
 }
-const nm=p=>mode==='on'?(p===my?'Você':(oppName||'Adversário')):mode==='2p'?'Jogador '+(p+1):p?'CPU':'Você';
+const myNick=()=>($('nick').value.trim().slice(0,12)||'Jogador');
+const nm=p=>mode==='on'?(p===my?myNick():(oppName||'Adversário')):mode==='2p'?'Jogador '+(p+1):p?'CPU':myNick();
 const gname=g=>g==='S'?'lisas':g==='L'?'listradas':'mesa aberta';
 const left=g=>balls.filter(b=>!b.out&&b.g===g).length;
 let trk='';
 function tray(){
   const sw=mode==='on'&&my===1;
-  const k=[0,1].map(q=>pl[q].g+':'+(pl[q].g?all.filter(b=>b.g===pl[q].g&&b.out).map(b=>b.n).join():'')).join('|')+'|'+turn+mode+my+oppName+(avImg[0]||'').length+':'+(avImg[1]||'').length;
+  const k=[0,1].map(q=>pl[q].g+':'+(pl[q].g?all.filter(b=>b.g===pl[q].g&&b.out).map(b=>b.n).join():'')).join('|')+'|'+turn+mode+my+oppName+myNick()+(avImg[0]||'').length+':'+(avImg[1]||'').length;
   if(k===trk)return;trk=k;
   [0,1].forEach(s=>{
     const q=sw?1-s:s,g=pl[q].g,base=g==='L'?9:1,box=$('sl'+s);box.textContent='';
@@ -185,11 +191,11 @@ function tray(){
       const n=g?base+i:0,b=g?all.find(x=>x.n===n):null,d=document.createElement('div');d.className='ts';
       if(b&&b.out){d.style.background=g==='L'?'linear-gradient(#f4f0e6 0 26%,'+b.c+' 26% 74%,#f4f0e6 74%)':b.c;const m=document.createElement('i');m.textContent=n;d.append(m)}
       box.append(d)}
-    const t=$('tn'+s);t.textContent=nm(q)+(g?' ('+gname(g)+')':'');t.className='tn'+(q===turn?' on':'');paintAv($('av'+s),avImg[q],nm(q).slice(0,1).toUpperCase());if(s===0)paintAv($('timg'),avImg[turn],nm(turn).slice(0,1).toUpperCase())
+    const t=$('tn'+s);t.textContent=nm(q);t.className='tn'+(q===turn?' on':'');paintAv($('av'+s),avImg[q],nm(q).slice(0,1).toUpperCase());if(s===0)paintAv($('timg'),avImg[turn],nm(turn).slice(0,1).toUpperCase())
   })
 }
 function hud(m){tray();
-  if(m)$('msg').textContent=m;
+  if(m){const k=m.search(/(Sua vez|Vez do adversário|Vez de |Escolha onde|Toque na mesa para)/);$('msg').textContent=k<0?m:m.slice(0,k).trim()}
   const f=(n,p)=>n+': '+(pl[p].g?gname(pl[p].g)+' ('+left(pl[p].g)+' restam)':'mesa aberta');
   $('pl').textContent=f(nm(0),0)+'   |   '+f(nm(1),1);
 }
@@ -459,14 +465,18 @@ function loop(){
   if(state==='watch'){for(let i=0;i<N;i++)sub();if(!moving()){state='sync';if(pend){const e=pend;pend=null;doState(e)}}}
   draw();drawTray();timerTick();requestAnimationFrame(loop);
 }
-$('new').onclick=()=>{cancelS();if(unsub){unsub();unsub=0}clearTimeout(aiTimer);state='menu';$('menu').style.display='flex'};
+function toMenu(){cancelS();if(unsub){unsub();unsub=0}clearTimeout(aiTimer);state='menu';$('menu').style.display='flex'}
+const jogando=()=>['aim','place','roll','opp','watch','ai'].includes(state);
+$('new').onclick=()=>{if(!jogando()){toMenu();return}$('lvt').textContent=mode==='on'?'Se sair agora, você perde a partida.':'Se sair agora, a partida termina.';$('lvc').style.display='flex'};
+$('lvn').onclick=()=>$('lvc').style.display='none';
+$('lvy').onclick=()=>{$('lvc').style.display='none';if(mode==='on'){endOn(1-my);send({t:'bye'})}toMenu()};
 $('join').onclick=()=>join();
 document.addEventListener('fullscreenchange',()=>setTimeout(fit,200));
 $('scn').onclick=()=>cancelS();$('fgo').onclick=()=>goOn();
 function showEnd(m){$('et').textContent=m;$('es').textContent='';$('rv').disabled=false;myRv=oppRv=0;$('end').style.display='flex'}
 function chk(){if(mode==='on'&&my===0&&myRv&&oppRv){myRv=oppRv=0;ended=0;newGame();send({t:'init',st:snap()});begin('')}}
 $('rv').onclick=()=>{if(mode==='on'){myRv=1;$('rv').disabled=true;$('es').textContent='Aguardando o adversário aceitar a revanche...';send({t:'rv'});chk()}else newGame()};
-$('mn').onclick=()=>{if(mode==='on')send({t:'bye'});$('end').style.display='none';$('new').onclick()};
+$('mn').onclick=()=>{if(mode==='on')send({t:'bye'});$('end').style.display='none';toMenu()};
 $('mute').onclick=e=>{mute=!mute;e.target.textContent='Som: '+(mute?'desligado':'ligado')};
 document.querySelectorAll('#menu button[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='on')return host();if(b.dataset.m==='find')return find();mode=b.dataset.m;lvl=+(b.dataset.l||1);$('menu').style.display='none';newGame()});
 addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe($('box'));
@@ -491,7 +501,7 @@ function onDoc(s){
   if(e.t==='shot'){apply(e.st);shoot(e.a,e.p,e.sn,1)}
   else if(e.t==='init'){apply(e.st);ended=0;myRv=oppRv=0;$('end').style.display='none';go('')}
   else if(e.t==='rv'){oppRv=1;chk()}
-  else if(e.t==='bye'){$('es').textContent='O adversário saiu.';$('rv').disabled=true}
+  else if(e.t==='bye'){if(state!=='over'&&state!=='menu'){state='over';hud('O adversário saiu. Você venceu!');endOn(my);showEnd($('msg').textContent)}$('es').textContent='O adversário saiu.';$('rv').disabled=true}
   else if(state==='watch')pend=e;else doState(e);
 }
 let pid;try{pid=localStorage.pid||(localStorage.pid=Math.random().toString(36).slice(2))}catch(e){pid=Math.random().toString(36).slice(2)}

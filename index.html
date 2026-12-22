@@ -326,7 +326,13 @@ function cueList(){$('cuel').replaceChildren(...CUES.map((c,i)=>{const b=documen
   b.onclick=()=>{cueSel=i;try{localStorage.cue=i}catch(e){}$('cues').style.display='none'};return b}))}
 $('cueb').onclick=()=>{cueList();$('cues').style.display='flex'};
 $('cuex').onclick=()=>$('cues').style.display='none';
-let aimA=-Math.PI/2,aimKey='',aimT=null,powerP=0,powD=false;
+let aimA=-Math.PI/2,aimKey='',aimT=null,powerP=0,powD=false,remoteAim=null,rk=0,lastAimSent='';
+setInterval(()=>{
+  if(mode!=='on'||!gid||!db||turn!==my||!(state==='aim'||state==='place'))return;
+  const m={a:+aimA.toFixed(3),p:+powerP.toFixed(2),x:+cue.x.toFixed(1),y:+cue.y.toFixed(1),s:state==='place'?1:0};
+  const j=JSON.stringify(m)+shots+':'+turn;if(j===lastAimSent)return;lastAimSent=j;m.k=Date.now();
+  db.doc(gid).update({['m'+my]:m}).catch(()=>{})
+},120);
 const pwEl=document.getElementById('pw');
 const pwSet=e=>{const r=pwEl.getBoundingClientRect();powerP=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
 pwEl.addEventListener('pointerdown',e=>{if(state!=='aim')return;powD=true;pwEl.setPointerCapture(e.pointerId);pwSet(e)});
@@ -367,7 +373,8 @@ function ball(b){
 }
 function draw(){
   if(state!=='aim'){powerP=0;powD=false}
-  const fp=powerP,bar=$('pw').firstChild;
+  if(state!=='opp')remoteAim=null;
+  const fp=(state==='opp'&&remoteAim)?remoteAim.p:powerP,bar=$('pw').firstChild;
   bar.style.height=fp*100+'%';bar.style.background='hsl('+120*(1-fp)+',80%,48%)';
   const d=window.devicePixelRatio||1,k=sc*d;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(land)ctx.setTransform(0,k,-k,0,TH*k,0);else ctx.setTransform(k,0,0,k,0,0);
@@ -411,11 +418,12 @@ function draw(){
     for(const[c,w]of[['#7a5230',8],['#e6c9a0',5],['#fff0d2',1.5]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(cx,cy,r+2,out-1.9,out+1.9);ctx.stroke()}}
   for(const b of balls)if(!b.out)ball(b);
   if(!cue.out){
-    if(state==='aim'){
-      const key=shots+':'+turn+':'+mode;
-      if(aimKey!==key){aimKey=key;aimA=defAim()}
-      let q={a:aimA,p:0,l:0};
-      q.p=powerP;
+    if(state==='aim'||(state==='opp'&&remoteAim)){
+      let q;
+      if(state==='aim'){const key=shots+':'+turn+':'+mode;
+        if(aimKey!==key){aimKey=key;aimA=defAim()}
+        q={a:aimA,p:powerP,l:0}}
+      else q={a:remoteAim.a,p:remoteAim.p,l:0};
       {
         const r=ray(q.a);
         ctx.strokeStyle='rgba(244,240,230,.9)';ctx.lineWidth=1.5;
@@ -477,6 +485,7 @@ function doState(e){apply(e.st);if(e.o){endOn(e.o.w);state='over';hud(e.o.r?nm(e
 function onDoc(s){
   if(!s.exists)return;const d=s.data();oppName=(my===0?d.n1:d.n0)||'';const oa=my===0?d.a1:d.a0;if(oa&&avImg[1-my]!==oa){avImg[1-my]=oa;trk=''}cnt=Math.max(cnt,d.n||0);
   const m=d['c'+(1-my)];if(m&&m.k!==lastMsg){lastMsg=m.k;if(QM[m.i])bubble(nm(1-my)+': '+QM[m.i])}
+  const ma=d['m'+(1-my)];if(ma&&ma.k!==rk){rk=ma.k;if(state==='opp'){remoteAim=ma;if(ma.s){cue.x=ma.x;cue.y=ma.y}}}
   if(my===0&&d.guest&&!started){started=1;send({t:'init',st:snap()});begin('')}
   if(!d.ev||d.n<=ln)return;ln=d.n;const e=JSON.parse(d.ev);if(e.by===my)return;
   if(e.t==='shot'){apply(e.st);shoot(e.a,e.p,e.sn,1)}

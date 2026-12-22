@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sinuca 8</title>
+<title>Taco de Ouro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c3a22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taco de Ouro">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Jogo de sinuca 8-ball para celular, jogado contra o computador. Você puxa o dedo para trás para mirar e dar a tacada, com bolas lisas e listradas, faltas e bola 8. Mesa verde com bordas de madeira, parecido com o app 8 Ball Pool.">
 <style>
 :root{--bg:#efe9dc;--ink:#2a211a;--mut:#6b5e50;--bar:#d9cfbc;--fill:#1d5c52;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -123,7 +130,7 @@ canvas{touch-action:none;display:block}
 <div id='end'><div class='card'><h1 id='et'></h1><div id='es'></div><button id='rv'>Revanche</button><button id='mn'>Menu</button></div></div>
 <div id='found'><div class='card'><h1>Adversário encontrado!</h1><div id='fnm'></div><div>Começando em <b id='fcd'>8</b>s</div><button id='fgo'>Jogar agora</button></div></div>
 <div id="menu"><div class="card">
- <div class="logo"><div class="b8"><b>8</b></div><div><h1>Sinuca 8</h1><p>Mire e puxe a barra de força</p></div></div>
+ <div class="logo"><div class="b8"><b>8</b></div><div><h1>Taco de Ouro</h1><p>Mire e puxe a barra de força</p></div></div>
  <div class='nickrow'><div class='av' id='mav' title='Sua foto'></div><input id='nick' placeholder='Seu apelido' maxlength='12'></div>
  <div id='lv'></div>
  <button class='main' data-m='find'>Jogar online<small>contra alguém do seu nível</small></button>
@@ -141,10 +148,12 @@ canvas{touch-action:none;display:block}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const W=360,H=640,M=38,R=9,PR=21,TW=W+2*M,TH=H+2*M,TRW=34,N=8;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const POCK=[[-14,-14,22,44],[W+14,-14,22,44],[-14,H+14,22,44],[W+14,H+14,22,44],[-15,H/2,19,34],[W+15,H/2,19,34]];
+const POCK=[[-14,-14,22,44],[W+14,-14,22,44],[-14,H+14,22,44],[W+14,H+14,22,44],[-15,H/2,19,33],[W+15,H/2,19,33]];
+const TIP=[[24,0],[0,24],[W-24,0],[W,24],[24,H],[0,H-24],[W-24,H],[W,H-24],[0,H/2-22],[0,H/2+22],[W,H/2-22],[W,H/2+22]];
 const COL=['#f2c200','#1f4fd1','#d62b2b','#6a2c91','#f07a14','#1b8a3a','#7a1f1f'];
 let tstart=0,tkey='',shots=0,avImg=[null,null],myAv=null,fcnt=0,myRv=0,oppRv=0,land=false,db,gid,oppName='',ended=0,my=-1,cnt=0,ln=0,started=0,unsub=0,pend=null,mode='cpu',lvl=1,sc=1,cue,balls,all,state,turn,pl,inHand,firstHit,railHit,pocketed,tgt,drag,placing,aiTimer;
 function fit(){const b=$('box').getBoundingClientRect(),d=window.devicePixelRatio||1;land=b.width>b.height*1.15;const w=(land?TH:TW)+TRW,hh=land?TW:TH;sc=Math.min((b.width-34)/w,(b.height-6)/hh);cv.style.width=w*sc+'px';cv.style.height=hh*sc+'px';cv.width=w*sc*d;cv.height=hh*sc*d}
@@ -200,6 +209,10 @@ function sub(){
       if(b.y>H-R){b.y=H-R;b.vy=-Math.abs(b.vy)*.8;rail()}
     }
   }
+  for(const b of all){if(b.out)continue;
+    for(const t of TIP){const dx=b.x-t[0],dy=b.y-t[1],d=Math.hypot(dx,dy),rr=R+1.5;
+      if(d<rr&&d>0){const nx=dx/d,ny=dy/d;b.x=t[0]+nx*rr;b.y=t[1]+ny*rr;const vn=b.vx*nx+b.vy*ny;
+        if(vn<0){b.vx-=1.75*vn*nx;b.vy-=1.75*vn*ny;rail()}}}}
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
     const a=all[i],b=all[j];if(a.out||b.out)continue;
     const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);

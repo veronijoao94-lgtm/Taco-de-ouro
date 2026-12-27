@@ -188,11 +188,12 @@ canvas{touch-action:none;display:block}
   #tray #new{width:26px;height:26px;font-size:16px}
   #tm{width:36px;height:36px}
   #timg{inset:5px}
-  #hud{position:fixed;left:4px;bottom:4px;z-index:3;padding:2px 4px;width:auto;display:flex;flex-direction:row;align-items:center;gap:6px;background:rgba(0,0,0,.38);border-radius:10px}
-  #hud #msg{font-size:10px;color:#f4f0e6;max-width:160px}
-  #hud #sp{width:34px;height:34px}
-  #qc{position:fixed;right:4px;bottom:4px;z-index:3;padding:0;gap:4px}
-  #qc button{padding:3px 7px;font-size:11px;background:rgba(0,0,0,.5);color:#f4f0e6}
+  #hud{position:fixed;left:10px;top:40px;bottom:auto;z-index:4;padding:0;width:auto;display:flex;flex-direction:row;align-items:center;gap:6px;background:transparent;border-radius:0}
+  #hud #msg{font-size:10px;color:#f4f0e6;max-width:160px;text-shadow:0 1px 2px #000}
+  #hud #sp{width:34px;height:34px;background:radial-gradient(circle at 35% 30%,#ffffff,#f0eadc 65%,#cfc7b5)!important;border:2px solid #2a211a!important;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  #qc{position:static;padding:0;gap:0;display:contents}
+  #cueb{position:fixed;right:10px;top:40px;z-index:4;padding:4px 9px;font-size:11px;background:rgba(0,0,0,.55);color:#f4f0e6;border:1px solid rgba(255,255,255,.22);border-radius:14px}
+  #qmb{position:fixed;left:168px;top:14px;z-index:4;padding:2px 8px!important;font-size:14px!important;background:rgba(0,0,0,.55);color:#f4f0e6;border:1px solid rgba(255,255,255,.22);border-radius:12px}
   #pw{position:relative;left:auto;top:auto;transform:none;z-index:4;width:22px;height:58%;margin:0 12px 0 0;flex:none}
   #box{position:fixed;inset:0;padding:0;z-index:1}
 }
@@ -265,7 +266,7 @@ canvas{touch-action:none;display:block}
   <div class='row'><button data-m='on'>Criar sala</button></div>
  <div class='row'><input id='code' placeholder='Código da sala' maxlength='4'><button id='join'>Entrar</button></div>
  </div>
-<div class="ver">versão 26/12 v9 · GitHub</div>
+<div class="ver">versão 26/12 v10 · GitHub</div>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

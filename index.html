@@ -156,7 +156,7 @@ canvas{touch-action:none;display:block}
 #spbig{position:relative;flex:none;width:min(66vh,66vw,300px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);touch-action:none;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) center/1px 100% no-repeat,linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) center/100% 1px no-repeat,radial-gradient(circle at 35% 30%,#fff,#ece6d6 60%,#bdb6a4)}
 #spbig i{position:absolute;width:9%;height:9%;border-radius:50%;background:#d62b2b;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #fff}
 #spc{width:190px}
-</style>
+
 /* ===== Splash Screen ===== */
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#1d6847 0%,#0b3b25 58%,#061f14 100%);color:#f4f0e6;transition:opacity .45s ease,visibility .45s ease;padding:env(safe-area-inset-top,16px) 24px env(safe-area-inset-bottom,24px);text-align:center;overflow:hidden;cursor:pointer}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -196,6 +196,9 @@ canvas{touch-action:none;display:block}
   #pw{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:4;width:18px;height:52%;margin:0}
   #box{position:fixed;inset:0;padding:0;z-index:1}
 }
+
+#menu{transform:none!important;zoom:1!important}
+</style>
 </head><body>
 <div id="splash" role="dialog" aria-label="Taco de Ouro">
   <div class="sp-logo">
@@ -262,7 +265,7 @@ canvas{touch-action:none;display:block}
   <div class='row'><button data-m='on'>Criar sala</button></div>
  <div class='row'><input id='code' placeholder='Código da sala' maxlength='4'><button id='join'>Entrar</button></div>
  </div>
-<div class="ver">versão 26/12 · GitHub</div>
+<div class="ver">versão 26/12 v7 · GitHub</div>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -278,7 +281,7 @@ const OFF=[[-6,4],[6,4],[0,-6],[-7,-4],[7,-4],[0,8]];
 const TIP=[[24,0],[0,24],[W-24,0],[W,24],[24,H],[0,H-24],[W-24,H],[W,H-24],[0,H/2-22],[0,H/2+22],[W,H/2-22],[W,H/2+22]];
 const COL=['#f2c200','#1f4fd1','#d62b2b','#6a2c91','#f07a14','#1b8a3a','#7a1f1f'];
 let tstart=0,tkey='',shots=0,avImg=[null,null],myAv=null,fcnt=0,myRv=0,oppRv=0,land=false,db,gid,oppName='',ended=0,my=-1,cnt=0,ln=0,started=0,unsub=0,pend=null,mode='cpu',lvl=1,sc=1,cue,balls,all,state,turn,pl,inHand,firstHit,railHit,pocketed,tgt,drag,placing,aiTimer;
-function fit(){const b=$('box').getBoundingClientRect(),d=window.devicePixelRatio||1;land=b.width>b.height*1.15;const w=(land?TH:TW)+PAD*2+TRW,hh=(land?TW:TH)+PAD*2;const baseSc=Math.min((b.width-(land?0:34))/w,(b.height-(land?0:6))/hh);sc=land?baseSc*ZOOM:baseSc;if(!Number.isFinite(sc)||sc<=0)sc=1;cv.style.width=w*sc+'px';cv.style.height=hh*sc+'px';cv.width=Math.max(1,Math.round(w*sc*d));cv.height=Math.max(1,Math.round(hh*sc*d))}
+function fit(){const b=$('box').getBoundingClientRect(),d=window.devicePixelRatio||1;land=b.width>b.height*1.05;const w=(land?TH:TW)+PAD*2+TRW,hh=(land?TW:TH)+PAD*2;const baseSc=Math.min((b.width-(land?8:34))/w,(b.height-(land?8:6))/hh);sc=land?baseSc:baseSc;if(!Number.isFinite(sc)||sc<=0)sc=1;cv.style.width=w*sc+'px';cv.style.height=hh*sc+'px';cv.width=Math.max(1,Math.round(w*sc*d));cv.height=Math.max(1,Math.round(hh*sc*d))}
 function mk(n,x,y){return{n,x,y,vx:0,vy:0,out:false,g:n==8?'8':n<8?'S':'L',c:n==8?'#1a1a1a':COL[(n-1)%7]}}
 function newGame(){
   clearTimeout(aiTimer);

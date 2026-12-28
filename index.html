@@ -116,7 +116,6 @@ canvas{touch-action:none;display:block}
 #qmp{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
 #qml{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 #qml button{background:var(--bar);color:var(--ink);border:0;border-radius:14px;padding:9px 14px;font:inherit;font-size:15px}
-#menu .pjsel button[aria-pressed=true]{background:#e8bd5c;color:#1a1208;font-weight:700}
 #bub{display:none;position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:4;background:#f4f0e6;color:#1a1a1a;border-radius:16px;padding:10px 16px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #cues{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
 #cuel button{display:flex;align-items:center;gap:10px;border:2px solid transparent}
@@ -220,7 +219,6 @@ canvas{touch-action:none;display:block}
     <div class="ma">
       <div class="logo"><div class="b8"><b>8</b></div><div><h1>Taco de Ouro</h1><p>Mire e puxe a barra de força</p></div></div>
       <div class="nickrow"><div class="av" id="mav" title="Sua foto"></div><input id="nick" placeholder="Seu apelido" maxlength="12" value="joao"></div>
-      <div class="row pjsel" role="group" aria-label="Personagem"><button data-pj="1">👨 Homem</button><button data-pj="2">👩 Mulher</button></div>
       <div id="lv"></div>
     </div>
     <div class="mb">
@@ -261,7 +259,7 @@ let placing=false,aiTimer=0,aiAnim=0,remoteAim=null;
 let tstart=0,tkey='',shots=0,fcnt=0,said=[0,0];
 let aimA=-Math.PI/2,aimKey='',aimT=null,powerP=0,powD=false;
 let trk='',cueSel=0,myAv=null,avImg=[null,null],skq=0,bubT=0,brancaT=0;
-let AC=null,mute=false,pjSel=1;
+let AC=null,mute=false;
 const spin={x:0,y:0};
 
 try{cueSel=Math.max(0,Math.min(CUES.length-1,+localStorage.cue||0));}catch(e){}
@@ -752,31 +750,31 @@ function draw(){
   ctx.restore();ctx.restore();
 }
 
-function timerTick(){
-  const act=state==='aim'||state==='place'||state==='ai',k=turn+'|'+shots;
-  if(act&&k!==tkey){tkey=k;tstart=Date.now();}
-  const pct=act?Math.max(0,1-(Date.now()-tstart)/TLIM):0;
-  const r=$('trg');r.setAttribute('stroke-dasharray',(pct*100)+' 100');
-  r.setAttribute('stroke',pct>.6?'#3fbf5f':pct>.35?'#f2c200':pct>.15?'#f07a14':'#d62b2b');
-  if(act&&pct<=0&&(state==='aim'||state==='place')){
-    clearTimeout(aiTimer);clearInterval(aiAnim);remoteAim=null;
-    placing=false;aimT=null;powD=false;powerP=0;
-    if(state==='place')fixCue();
-    const p=turn;inHand=false;turn=1-p;tkey='';
-    begin(nm(p)+': tempo esgotado. ');
-  }
+// ===== UI & MODALS =====
+function forceLandscape(){
+  try{
+    const el=document.documentElement;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+    const lock=()=>{
+      try{
+        if(screen.orientation&&screen.orientation.lock){
+          const p=screen.orientation.lock('landscape');
+          if(p&&p.catch)p.catch(()=>{});
+        }
+      }catch(e){}
+    };
+    if(!document.fullscreenElement&&req){
+      const res=req.call(el);
+      if(res&&res.then)res.then(lock).catch(lock);
+      else lock();
+    }else{
+      lock();
+    }
+  }catch(e){}
 }
-
-function loop(){
-  if(state==='roll'){for(let i=0;i<N;i++)sub();if(!moving())resolve();hud();}
-  draw();timerTick();requestAnimationFrame(loop);
-}
-
 document.querySelectorAll('#menu button[data-m="cpu"]').forEach(b=>b.onclick=()=>{
-  mode='cpu';lvl=+(b.dataset.l||1);try{localStorage.nick=myNick();}catch(e){}$('menu').style.display='none';newGame();
-});
-document.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{
-  pjSel=+(b.dataset.pj||1);document.querySelectorAll('[data-pj]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  forceLandscape();
+  mode='cpu';lvl=+(b.dataset.l||1);try{localStorage.nick=myNick();}catch(e){}$('menu').style.display='none';newGame();fit();
 });
 $('new').onclick=()=>{if(state==='menu'||state==='over'){$('menu').style.display='flex';return;}$('lvt').textContent='Se sair agora, a partida atual termina.';$('lvc').style.display='flex';};
 $('lvn').onclick=()=>$('lvc').style.display='none';
@@ -807,6 +805,36 @@ spEl.onclick=()=>{spPos();sb.style.display='flex';};
 big.onpointerdown=e=>{spD=1;try{big.setPointerCapture(e.pointerId);}catch(err){}spSet(e);};
 big.onpointermove=e=>{if(spD)spSet(e);};big.onpointerup=()=>{if(!spD)return;spD=0;setTimeout(()=>sb.style.display='none',180);};
 $('spz').onclick=()=>{spin.x=spin.y=0;spPos();};$('spo').onclick=()=>sb.style.display='none';
+
+function timerTick(){
+  const act=state==='aim'||state==='place'||state==='ai';
+  const k=turn+'|'+shots;
+  if(act&&k!==tkey){tkey=k;tstart=Date.now();}
+  const pct=act?Math.max(0,1-(Date.now()-tstart)/TLIM):0;
+  const col=pct>.6?'#3fbf5f':pct>.35?'#f2c200':pct>.15?'#f07a14':'#d62b2b';
+  const r=$('trg');
+  if(r){
+    r.setAttribute('stroke-dasharray',(pct*100)+' 100');
+    r.setAttribute('stroke',act?col:'transparent');
+  }
+  if(act&&pct<=0&&(state==='aim'||state==='place')){
+    placing=false;aimT=null;
+    if(state==='place')fixCue();
+    const p=turn;inHand=false;turn=1-p;
+    begin(nm(p)+': tempo esgotado. ');
+  }
+}
+
+function loop(){
+  if(state==='roll'){
+    for(let i=0;i<N;i++)sub();
+    if(!moving())resolve();
+    hud();
+  }
+  draw();
+  timerTick();
+  requestAnimationFrame(loop);
+}
 
 addEventListener('resize',fit);
 fit();newGame();state='menu';loop();

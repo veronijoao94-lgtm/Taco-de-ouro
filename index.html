@@ -282,9 +282,11 @@ function snd(f,d,v,type){
 
 function fit(){
   const b=$('box').getBoundingClientRect(),d=window.devicePixelRatio||1;
-  land=b.width>=b.height*1.05;
+  const bw=b.width>40?b.width:window.innerWidth;
+  const bh=b.height>40?b.height:window.innerHeight;
+  land=bw>=bh*1.05;
   const baseW=(land?TH:TW)+PAD*2,baseH=(land?TW:TH)+PAD*2;
-  const availW=Math.max(120,b.width-48),availH=Math.max(120,b.height-58);
+  const availW=Math.max(120,bw-48),availH=Math.max(120,bh-58);
   sc=Math.max(.25,Math.min(availW/baseW,availH/baseH));
   cv.style.width=(baseW*sc)+'px';cv.style.height=(baseH*sc)+'px';
   cv.width=Math.max(1,Math.round(baseW*sc*d));cv.height=Math.max(1,Math.round(baseH*sc*d));
@@ -759,11 +761,13 @@ function forceLandscape(){
       try{
         if(screen.orientation&&screen.orientation.lock){
           const p=screen.orientation.lock('landscape');
-          if(p&&p.then)p.then(()=>{fit();setTimeout(fit,150);setTimeout(fit,400);}).catch(()=>{fit();});
+          if(p&&p.then)p.then(()=>{fit();requestAnimationFrame(fit);setTimeout(fit,200);setTimeout(fit,500);}).catch(()=>{fit();});
         }
       }catch(e){}
-      setTimeout(fit,150);
-      setTimeout(fit,400);
+      fit();
+      requestAnimationFrame(fit);
+      setTimeout(fit,200);
+      setTimeout(fit,500);
     };
     if(!document.fullscreenElement&&req){
       const res=req.call(el);
@@ -772,7 +776,7 @@ function forceLandscape(){
     }else{
       lock();
     }
-  }catch(e){}
+  }catch(e){fit();}
 }
 document.querySelectorAll('#menu button[data-m="cpu"]').forEach(b=>b.onclick=()=>{
   mode='cpu';lvl=+(b.dataset.l||1);try{localStorage.nick=myNick();}catch(e){}
@@ -780,8 +784,9 @@ document.querySelectorAll('#menu button[data-m="cpu"]').forEach(b=>b.onclick=()=
   newGame();
   fit();
   forceLandscape();
-  setTimeout(fit,200);
-  setTimeout(fit,500);
+  setTimeout(fit,250);
+  setTimeout(fit,600);
+  setTimeout(fit,1000);
 });
 $('new').onclick=()=>{if(state==='menu'||state==='over'){$('menu').style.display='flex';return;}$('lvt').textContent='Se sair agora, a partida atual termina.';$('lvc').style.display='flex';};
 $('lvn').onclick=()=>$('lvc').style.display='none';

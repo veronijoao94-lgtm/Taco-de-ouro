@@ -35,6 +35,11 @@ canvas{touch-action:none;display:block}
 #tray #new{flex:none;width:30px;height:30px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;line-height:1}
 #lvc{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
 #bub{white-space:normal;max-width:80vw;text-align:center}
+#brancaFx{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.75);z-index:12;pointer-events:none;flex-direction:column;align-items:center;gap:6px;padding:14px 22px;border-radius:18px;background:rgba(18,12,10,.88);border:2px solid #ff5a5a;box-shadow:0 14px 36px rgba(0,0,0,.65);color:#fff;font-weight:800;letter-spacing:.6px;opacity:0}
+#brancaFx.show{display:flex;animation:brancaPop 1.6s ease forwards}
+#brancaFx .bf-icon{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e8e0cf 68%,#c5bba8);border:2px solid #ff5a5a;display:grid;place-items:center;font-size:22px;color:#d62b2b;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+#brancaFx .bf-txt{font-size:16px;color:#ff8f8f}
+@keyframes brancaPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}24%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(.92)}}
 #srch{display:none;align-items:center;justify-content:space-between;gap:8px;margin:4px 14px 0;font-size:13px;color:var(--mut)}
 #srch button{background:none;border:1px solid var(--mut);color:var(--ink);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px}
 #rk div{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;border-bottom:1px solid var(--bar)}
@@ -205,6 +210,7 @@ canvas{touch-action:none;display:block}
 <div id="lvc"><div class="card"><h2>Sair da partida?</h2><p id="lvt"></p><button id="lvy">Sair</button><button id="lvn">Continuar jogando</button></div></div>
 <div id="qmp"><div class="card"><h2>Mensagens e emojis</h2><div id="qml"></div><button id="qmx">Fechar</button></div></div>
 <div id="bub" role="status"></div>
+<div id="brancaFx" role="alert" aria-live="assertive"><div class="bf-icon">✕</div><div class="bf-txt">BRANCA!</div></div>
 <div id="cues"><div class="card"><h2>Escolha seu taco</h2><div id="cuel" style="display:flex;flex-direction:column;gap:8px"></div><button id="cuex">Fechar</button></div></div>
 <div id="end"><div class="card"><h1 id="et"></h1><div id="es"></div><button id="rv">Revanche</button><button id="mn">Menu</button></div></div>
 <div id="found"><div class="card"><h1>Adversário encontrado!</h1><div id="fnm"></div><div>Começando em <b id="fcd">8</b>s</div><button id="fgo">Jogar agora</button></div></div>
@@ -254,7 +260,7 @@ let inHand=true,firstHit=null,railHit=false,pocketed=[],tgt=[];
 let placing=false,aiTimer=0,aiAnim=0,remoteAim=null;
 let tstart=0,tkey='',shots=0,fcnt=0,said=[0,0];
 let aimA=-Math.PI/2,aimKey='',aimT=null,powerP=0,powD=false;
-let trk='',cueSel=0,myAv=null,avImg=[null,null],skq=0,bubT=0;
+let trk='',cueSel=0,myAv=null,avImg=[null,null],skq=0,bubT=0,brancaT=0;
 let AC=null,mute=false,pjSel=1;
 const spin={x:0,y:0};
 
@@ -293,6 +299,11 @@ const mk=(n,x,y)=>({n,x,y,vx:0,vy:0,out:false,g:n===8?'8':n<8?'S':'L',c:n===8?'#
 function bubble(t,ms){
   const b=$('bub');b.textContent=t;b.style.display='block';
   clearTimeout(bubT);bubT=setTimeout(()=>b.style.display='none',ms||2200);
+}
+function showBrancaFx(){
+  const el=$('brancaFx');if(!el)return;
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(brancaT);brancaT=setTimeout(()=>el.classList.remove('show'),1650);
 }
 function target(p){
   const g=pl[p].g,on=balls.filter(b=>!b.out);
@@ -381,7 +392,21 @@ function shoot(a,p,sn){
 function rail(){snd(160,.09,.45,'sine');if(firstHit)railHit=true;}
 
 function sub(){
-  const e=20,hs=18;
+  const e=20,hs=18,jy=11,jC=11,jS=3.5;
+  const JAW=[
+    // Topo (e -> e-jC, -jy) e (W-e -> W-e+jC, -jy)
+    [e,0,e-jC,-jy],[W-e,0,W-e+jC,-jy],
+    // Base
+    [e,H,e-jC,H+jy],[W-e,H,W-e+jC,H+jy],
+    // Esquerda superior e inferior
+    [0,e,-jy,e-jC],[0,H-e,-jy,H-e+jC],
+    // Esquerda meio
+    [0,H/2-hs,-jy,H/2-hs+jS],[0,H/2+hs,-jy,H/2+hs-jS],
+    // Direita superior e inferior
+    [W,e,W+jy,e-jC],[W,H-e,W+jy,H-e+jC],
+    // Direita meio
+    [W,H/2-hs,W+jy,H/2-hs+jS],[W,H/2+hs,W+jy,H/2+hs-jS]
+  ];
   for(const b of all){
     if(b.out)continue;
     b.x+=b.vx/N;b.y+=b.vy/N;
@@ -394,27 +419,67 @@ function sub(){
   }
   for(const b of all){
     if(b.out)continue;
-    for(const t of TIP){
-      const dx=b.x-t[0],dy=b.y-t[1],d=Math.hypot(dx,dy),rr=R+1.5;
+    // Colisão com os segmentos em grau (chanfros) da entrada das 6 caçapas
+    for(const j of JAW){
+      const x1=j[0],y1=j[1],x2=j[2],y2=j[3];
+      const vx=x2-x1,vy=y2-y1,l2=vx*vx+vy*vy;
+      const t=l2?Math.max(0,Math.min(1,((b.x-x1)*vx+(b.y-y1)*vy)/l2)):0;
+      const px=x1+vx*t,py=y1+vy*t;
+      const dx=b.x-px,dy=b.y-py,d=Math.hypot(dx,dy),rr=R+0.6;
       if(d<rr&&d>0){
-        const nx=dx/d,ny=dy/d;b.x=t[0]+nx*rr;b.y=t[1]+ny*rr;
-        const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny;rail();}
+        const nx=dx/d,ny=dy/d;
+        b.x=px+nx*rr;b.y=py+ny*rr;
+        const vn=b.vx*nx+b.vy*ny;
+        if(vn<0){
+          const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
+          b.vx=(-vn*0.76)*nx+(vt*0.92)*tx;
+          b.vy=(-vn*0.76)*ny+(vt*0.92)*ty;
+          rail();
+        }
+      }
+    }
+    for(const t of TIP){
+      const dx=b.x-t[0],dy=b.y-t[1],d=Math.hypot(dx,dy),rr=R+1.2;
+      if(d<rr&&d>0){
+        const nx=dx/d,ny=dy/d;
+        b.x=t[0]+nx*rr;b.y=t[1]+ny*rr;
+        const vn=b.vx*nx+b.vy*ny;
+        if(vn<0){
+          // Tangente da quina: aplica amortecimento realista no ângulo de entrada da caçapa
+          const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
+          const rest=0.72,fric=0.92;
+          b.vx=(-vn*rest)*nx+(vt*fric)*tx;
+          b.vy=(-vn*rest)*ny+(vt*fric)*ty;
+          rail();
+        }
       }
     }
   }
-  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
-    const a=all[i],b=all[j];if(a.out||b.out)continue;
-    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-    if(d<2*R&&d>0){
-      const nx=dx/d,ny=dy/d,o=2*R-d;a.x-=nx*o/2;a.y-=ny*o/2;b.x+=nx*o/2;b.y+=ny*o/2;
-      const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,c0=a===cue?a:b===cue?b:null;
-      const pvx=c0?c0.vx:0,pvy=c0?c0.vy:0;
-      if(rv>0){
-        snd(900+Math.random()*200,.06,rv/12,'triangle');
-        a.vx-=rv*nx;a.vy-=rv*ny;b.vx+=rv*nx;b.vy+=rv*ny;
-        if(!firstHit&&(a===cue||b===cue)){
-          firstHit=a===cue?b:a;const sq=Math.hypot(pvx,pvy);
-          if(sq>0){const ux=pvx/sq,uy=pvy/sq;cue.vx+=ux*cue.sy*sq*.5-uy*cue.sx*sq*.1;cue.vy+=uy*cue.sy*sq*.5+ux*cue.sx*sq*.1;}
+  for(let i=0;i<all.length;i++){
+    for(let j=i+1;j<all.length;j++){
+      const a=all[i],b=all[j];
+      if(a.out||b.out)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      if(d<2*R&&d>0){
+        const nx=dx/d,ny=dy/d,o=2*R-d;
+        a.x-=nx*o/2;a.y-=ny*o/2;
+        b.x+=nx*o/2;b.y+=ny*o/2;
+        const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+        const c0=a===cue?a:b===cue?b:null;
+        const pvx=c0?c0.vx:0,pvy=c0?c0.vy:0;
+        if(rv>0){
+          snd(900+Math.random()*200,.06,rv/12,'triangle');
+          a.vx-=rv*nx;a.vy-=rv*ny;
+          b.vx+=rv*nx;b.vy+=rv*ny;
+          if(!firstHit&&(a===cue||b===cue)){
+            firstHit=a===cue?b:a;
+            const sq=Math.hypot(pvx,pvy);
+            if(sq>0){
+              const ux=pvx/sq,uy=pvy/sq;
+              cue.vx+=ux*cue.sy*sq*.5-uy*cue.sx*sq*.1;
+              cue.vy+=uy*cue.sy*sq*.5+ux*cue.sx*sq*.1;
+            }
+          }
         }
       }
     }
@@ -423,10 +488,18 @@ function sub(){
     if(b.out)continue;
     for(const p of POCK){
       const d=Math.hypot(b.x-p[0],b.y-p[1]);
-      if(d<p[2]*.78||(d<p[3]&&(b.x<-1||b.x>W+1||b.y<-1||b.y>H+1))){
+      // Só cai quando realmente atinge a borda do círculo da caçapa ou cruza além da boca (sem cair antes do chanfro)
+      const hitPocket=d<p[2]*.92||(d<p[3]&&(b.x<-1||b.x>W+1||b.y<-1||b.y>H+1));
+      if(hitPocket){
         const pi=POCK.indexOf(p);b.pk=pi;b.sl=all.filter(x=>x.out&&x!==b&&x.pk===pi).length;
-        const of=OFF[b.sl%6];b.dp={x:b.x,y:b.y,cx:p[0]+of[0],cy:p[1]+of[1],t:performance.now()};
-        b.out=true;b.fo=++fcnt;b.vx=b.vy=0;pocketed.push(b);snd(90,.3,.85,'sine');break;
+        const of=OFF[b.sl%6];
+        const spNow=Math.hypot(b.vx,b.vy);
+        // Duração proporcional à velocidade (queda instantânea/fluida em tacadas fortes)
+        const dur=Math.max(105,Math.min(220,240-spNow*6));
+        b.dp={x:b.x,y:b.y,cx:p[0]+of[0],cy:p[1]+of[1],t:performance.now(),d:dur};
+        b.out=true;b.fo=++fcnt;b.vx=b.vy=0;pocketed.push(b);snd(90,.3,.85,'sine');
+        if(b===cue)showBrancaFx();
+        break;
       }
     }
     if(b.out)continue;
@@ -577,18 +650,28 @@ function draw(){
   ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle=ctx.createPattern(feltTex,'repeat');ctx.fillRect(0,0,W,H);ctx.restore();
 
-  // Preencher os cantos das caçapas com o mesmo feltro verde da mesa (evitando frestas marrons)
+  // Preencher APENAS as frestas/triângulos internos entre as tabelas e as caçapas (preservando a borda de madeira externa)
   ctx.save();
-  ctx.fillStyle=fg;
-  for(const p of POCK){
-    const [cx,cy,r]=p;
-    ctx.beginPath();ctx.arc(cx,cy,r+14,0,7);ctx.fill();
-  }
-  ctx.fillStyle=ctx.createPattern(feltTex,'repeat');
-  for(const p of POCK){
-    const [cx,cy,r]=p;
-    ctx.beginPath();ctx.arc(cx,cy,r+14,0,7);ctx.fill();
-  }
+  const feltPat=ctx.createPattern(feltTex,'repeat');
+  const fillJaw=()=>{
+    // 4 cantos: apenas o triângulo interno voltado para o tapete
+    ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(22,0);ctx.lineTo(0,22);ctx.closePath();
+    ctx.moveTo(W,0);ctx.lineTo(W-22,0);ctx.lineTo(W,22);ctx.closePath();
+    ctx.moveTo(0,H);ctx.lineTo(22,H);ctx.lineTo(0,H-22);ctx.closePath();
+    ctx.moveTo(W,H);ctx.lineTo(W-22,H);ctx.lineTo(W,H-22);ctx.closePath();
+    // 2 cantos pequenos nos lábios das tabelas (entre a tabela e o buraco da caçapa)
+    ctx.moveTo(-11,9);ctx.lineTo(9,-11);ctx.lineTo(20,0);ctx.lineTo(0,20);ctx.closePath();
+    ctx.moveTo(W+11,9);ctx.lineTo(W-9,-11);ctx.lineTo(W-20,0);ctx.lineTo(W,20);ctx.closePath();
+    ctx.moveTo(-11,H-9);ctx.lineTo(9,H+11);ctx.lineTo(20,H);ctx.lineTo(0,H-20);ctx.closePath();
+    ctx.moveTo(W+11,H-9);ctx.lineTo(W-9,H+11);ctx.lineTo(W-20,H);ctx.lineTo(W,H-20);ctx.closePath();
+    // 2 caçapas do meio: apenas o vão entre as tabelas laterais
+    ctx.rect(-11,H/2-22,11,44);
+    ctx.rect(W,H/2-22,11,44);
+    ctx.fill();
+  };
+  ctx.fillStyle=fg;fillJaw();
+  ctx.fillStyle=feltPat;fillJaw();
   ctx.restore();
 
   const cu=(x,y,a,len,jL,jR)=>{
@@ -629,8 +712,9 @@ function draw(){
   for(const b of balls)if(!b.out)ball(b);
   const now=performance.now();
   for(const b of all){
-    const q=b.dp;if(!q)continue;const u=(now-q.t)/280;if(u>=1){b.dp=null;continue;}
-    const ez=u*u,x=q.x+(q.cx-q.x)*ez,y=q.y+(q.cy-q.y)*ez,s=1-.24*ez;
+    const q=b.dp;if(!q)continue;const u=(now-q.t)/(q.d||180);if(u>=1){b.dp=null;continue;}
+    // Ease-out suave para acompanhar a velocidade de entrada sem parecer pausada no início
+    const ez=1-(1-u)*(1-u),x=q.x+(q.cx-q.x)*ez,y=q.y+(q.cy-q.y)*ez,s=1-.24*ez;
     ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.translate(-x,-y);ball({...b,x,y});
     ctx.fillStyle='rgba(0,0,0,'+(.12+.45*ez)+')';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.restore();
   }
@@ -648,9 +732,13 @@ function draw(){
       ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(r.x,r.y,R,0,7);ctx.stroke();
       if(r.hit){
         const ax=r.hit.x-r.x,ay=r.hit.y-r.y,l=Math.hypot(ax,ay)||1;ctx.setLineDash([]);
-        ctx.strokeStyle=legal(r.hit)?'rgba(255,255,255,.95)':'#ff6b6b';ctx.lineWidth=2;
-        ctx.beginPath();ctx.moveTo(r.hit.x,r.hit.y);ctx.lineTo(r.hit.x+ax/l*42,r.hit.y+ay/l*42);ctx.stroke();
-        if(!legal(r.hit)){ctx.beginPath();ctx.arc(r.hit.x,r.hit.y,R+3,0,7);ctx.fillStyle='rgba(255,80,80,.28)';ctx.fill();ctx.stroke();}
+        if(legal(r.hit)){
+          ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2;
+          ctx.beginPath();ctx.moveTo(r.hit.x,r.hit.y);ctx.lineTo(r.hit.x+ax/l*42,r.hit.y+ay/l*42);ctx.stroke();
+        }else{
+          ctx.strokeStyle='#ff6b6b';ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(r.hit.x,r.hit.y,R+3,0,7);ctx.fillStyle='rgba(255,80,80,.28)';ctx.fill();ctx.stroke();
+        }
       }
       ctx.restore();
       const off=R+6+q.p*58,ex=Math.cos(q.a),ey=Math.sin(q.a),T=CUES[cueSel];
@@ -670,6 +758,13 @@ function timerTick(){
   const pct=act?Math.max(0,1-(Date.now()-tstart)/TLIM):0;
   const r=$('trg');r.setAttribute('stroke-dasharray',(pct*100)+' 100');
   r.setAttribute('stroke',pct>.6?'#3fbf5f':pct>.35?'#f2c200':pct>.15?'#f07a14':'#d62b2b');
+  if(act&&pct<=0&&(state==='aim'||state==='place')){
+    clearTimeout(aiTimer);clearInterval(aiAnim);remoteAim=null;
+    placing=false;aimT=null;powD=false;powerP=0;
+    if(state==='place')fixCue();
+    const p=turn;inHand=false;turn=1-p;tkey='';
+    begin(nm(p)+': tempo esgotado. ');
+  }
 }
 
 function loop(){

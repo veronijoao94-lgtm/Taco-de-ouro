@@ -47,8 +47,8 @@ canvas{touch-action:none;display:block}
 .card button{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:12px;font:inherit;font-size:16px;cursor:pointer}
 
 /* ===== Compact Clean Landscape Menu ===== */
-#menu{background:radial-gradient(ellipse at 50% 25%,#26735f,#0f3a33 72%);align-items:center;justify-content:center;overflow:auto;padding:env(safe-area-inset-top,8px) 14px env(safe-area-inset-bottom,8px);color:#f4f0e6}
-#menu .card{background:rgba(6,26,21,.42);border:1px solid rgba(244,240,230,.18);box-shadow:0 16px 40px rgba(0,0,0,.38);color:#f4f0e6;width:min(680px,96%);max-height:none;overflow:visible;margin:auto;padding:12px 16px;gap:10px}
+#menu{background:linear-gradient(rgba(10,6,4,.58),rgba(8,22,17,.72)),url('fundo-menu.jpg') center/cover no-repeat,radial-gradient(ellipse at 50% 25%,#26735f,#0f3a33 72%);align-items:center;justify-content:center;overflow:auto;padding:env(safe-area-inset-top,8px) 14px env(safe-area-inset-bottom,8px);color:#f4f0e6}
+#menu .card{background:rgba(12,18,15,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(216,179,106,.42);box-shadow:0 20px 50px rgba(0,0,0,.62);color:#f4f0e6;width:min(680px,96%);max-height:none;overflow:visible;margin:auto;padding:14px 18px;gap:10px}
 #menu .logo{display:flex;align-items:center;gap:10px;margin-bottom:2px}
 #menu .b8{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5a5a,#111 62%);border:1.5px solid rgba(216,179,106,.55);display:grid;place-items:center;box-shadow:0 5px 12px rgba(0,0,0,.5);flex:none}
 #menu .b8 b{width:20px;height:20px;border-radius:50%;background:#f4f0e6;color:#111;display:grid;place-items:center;font:700 13px Georgia,serif}
@@ -116,7 +116,7 @@ canvas{touch-action:none;display:block}
 #qmp{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
 #qml{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 #qml button{background:var(--bar);color:var(--ink);border:0;border-radius:14px;padding:9px 14px;font:inherit;font-size:15px}
-#bub{display:none;position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:4;background:#f4f0e6;color:#1a1a1a;border-radius:16px;padding:10px 16px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#bub{display:none;position:fixed;left:50%;top:35%;transform:translateX(-50%);z-index:100;background:#f4f0e6;color:#1a1a1a;border-radius:16px;padding:10px 16px;font-weight:700;white-space:normal;max-width:88vw;text-align:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #cues{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
 #cuel button{display:flex;align-items:center;gap:10px;border:2px solid transparent}
 #cuel button[aria-pressed=true]{border-color:#d8b36a}
@@ -127,7 +127,7 @@ canvas{touch-action:none;display:block}
 #spc{width:190px}
 
 /* ===== Quick Splash Screen (1s) ===== */
-#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#1d6847 0%,#0b3b25 58%,#061f14 100%);color:#f4f0e6;transition:opacity .35s ease,visibility .35s ease;padding:16px;text-align:center;overflow:hidden;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(8,6,4,.48),rgba(6,20,14,.74)),url('fundo-splash.jpg') center/cover no-repeat,radial-gradient(ellipse at 50% 42%,#1d6847 0%,#0b3b25 58%,#061f14 100%);color:#f4f0e6;transition:opacity .35s ease,visibility .35s ease;padding:16px;text-align:center;overflow:hidden;cursor:pointer}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 #splash .sp-logo{display:flex;flex-direction:column;align-items:center;gap:12px}
 #splash .sp-b8{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4e4e4e,#0e0e0e 62%);border:3px solid rgba(216,179,106,.75);box-shadow:0 12px 30px rgba(0,0,0,.55);display:grid;place-items:center}
@@ -798,6 +798,29 @@ $('mute').onclick=e=>{mute=!mute;e.target.textContent='Som: '+(mute?'desligado':
 $('rank').onclick=()=>{$('rk').innerHTML='<div><span>1. '+myNick()+'</span><span>Offline</span></div>';};
 
 let deferredPrompt=null;
+(function setupManifest(){
+  try{
+    const m={
+      name:'Taco de Ouro',
+      short_name:'Taco de Ouro',
+      start_url:'./',
+      display:'fullscreen',
+      orientation:'landscape',
+      background_color:'#0b241c',
+      theme_color:'#0c3a22',
+      icons:[{
+        src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0c3a22"/><circle cx="96" cy="96" r="64" fill="#111" stroke="#d8b36a" stroke-width="8"/><circle cx="96" cy="96" r="30" fill="#f4f0e6"/><text x="96" y="109" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="38" fill="#111">8</text></svg>'),
+        sizes:'192x192',
+        type:'image/svg+xml',
+        purpose:'any maskable'
+      }]
+    };
+    const link=document.createElement('link');
+    link.rel='manifest';
+    link.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));
+    document.head.appendChild(link);
+  }catch(e){}
+})();
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();
   deferredPrompt=e;
@@ -808,7 +831,13 @@ $('installBtn').onclick=async()=>{
     try{await deferredPrompt.userChoice;}catch(e){}
     deferredPrompt=null;
   }else{
-    bubble('No celular, use o menu do navegador > "Adicionar à tela inicial"',3400);
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    bubble(
+      isIOS
+        ? 'No iPhone: toque em Compartilhar (↑) e depois em "Adicionar à Tela de Início".'
+        : 'Para instalar: toque nos 3 pontinhos (⋮) do navegador e escolha "Instalar app" ou "Adicionar à tela inicial".',
+      4500
+    );
   }
 };
 window.addEventListener('appinstalled',()=>{

@@ -231,6 +231,7 @@ canvas{touch-action:none;display:block}
         <div class="row"><button data-m="on">Criar sala</button><input id="code" placeholder="Código" maxlength="4"><button id="join">Entrar</button></div>
       </div>
       <div class="row"><button id="rank">Ranking</button><button id="mute">Som: ligado</button></div>
+      <button id="installBtn">📲 Instalar jogo</button>
       <div id="err"></div>
       <div id="rk"></div>
     </div>
@@ -795,6 +796,25 @@ $('rv').onclick=()=>newGame();
 $('mn').onclick=()=>{$('end').style.display='none';state='menu';$('menu').style.display='flex';};
 $('mute').onclick=e=>{mute=!mute;e.target.textContent='Som: '+(mute?'desligado':'ligado');};
 $('rank').onclick=()=>{$('rk').innerHTML='<div><span>1. '+myNick()+'</span><span>Offline</span></div>';};
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+});
+$('installBtn').onclick=async()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    try{await deferredPrompt.userChoice;}catch(e){}
+    deferredPrompt=null;
+  }else{
+    bubble('No celular, use o menu do navegador > "Adicionar à tela inicial"',3400);
+  }
+};
+window.addEventListener('appinstalled',()=>{
+  $('installBtn').style.display='none';
+  bubble('Jogo instalado na tela inicial!',2600);
+});
 
 QM.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{bubble(myNick()+': '+t);$('qmp').style.display='none';};$('qml').append(b);});
 $('qmb').onclick=()=>$('qmp').style.display='flex';$('qmx').onclick=()=>$('qmp').style.display='none';

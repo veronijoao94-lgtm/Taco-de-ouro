@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Taco de Ouro — Preview v11</title>
+<title>Taco de Ouro</title>
+<meta name="theme-color" content="#0c3a22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taco de Ouro">
+<link rel="manifest" href="./manifest.json">
 <style>
 :root{--bg:#efe9dc;--ink:#2a211a;--mut:#6b5e50;--bar:#d9cfbc;--fill:#1d5c52;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16120f;--ink:#efe6d4;--mut:#a89a85;--bar:#2e261f;--fill:#4fa393}}
@@ -235,7 +240,7 @@ canvas{touch-action:none;display:block}
       <div id="err"></div>
       <div id="rk"></div>
     </div>
-    <div class="ver">versão 28/12 v11 · Preview Interativo</div>
+    <div class="ver">versão 28/12 v11 · GitHub</div>
   </div>
 </div>
 
@@ -395,17 +400,11 @@ function rail(){snd(160,.09,.45,'sine');if(firstHit)railHit=true;}
 function sub(){
   const e=20,hs=18,jy=11,jC=11,jS=3.5;
   const JAW=[
-    // Topo (e -> e-jC, -jy) e (W-e -> W-e+jC, -jy)
     [e,0,e-jC,-jy],[W-e,0,W-e+jC,-jy],
-    // Base
     [e,H,e-jC,H+jy],[W-e,H,W-e+jC,H+jy],
-    // Esquerda superior e inferior
     [0,e,-jy,e-jC],[0,H-e,-jy,H-e+jC],
-    // Esquerda meio
     [0,H/2-hs,-jy,H/2-hs+jS],[0,H/2+hs,-jy,H/2+hs-jS],
-    // Direita superior e inferior
     [W,e,W+jy,e-jC],[W,H-e,W+jy,H-e+jC],
-    // Direita meio
     [W,H/2-hs,W+jy,H/2-hs+jS],[W,H/2+hs,W+jy,H/2+hs-jS]
   ];
   for(const b of all){
@@ -420,7 +419,6 @@ function sub(){
   }
   for(const b of all){
     if(b.out)continue;
-    // Colisão com os segmentos em grau (chanfros) da entrada das 6 caçapas
     for(const j of JAW){
       const x1=j[0],y1=j[1],x2=j[2],y2=j[3];
       const vx=x2-x1,vy=y2-y1,l2=vx*vx+vy*vy;
@@ -446,7 +444,6 @@ function sub(){
         b.x=t[0]+nx*rr;b.y=t[1]+ny*rr;
         const vn=b.vx*nx+b.vy*ny;
         if(vn<0){
-          // Tangente da quina: aplica amortecimento realista no ângulo de entrada da caçapa
           const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
           const rest=0.72,fric=0.92;
           b.vx=(-vn*rest)*nx+(vt*fric)*tx;
@@ -489,13 +486,11 @@ function sub(){
     if(b.out)continue;
     for(const p of POCK){
       const d=Math.hypot(b.x-p[0],b.y-p[1]);
-      // Só cai quando realmente atinge a borda do círculo da caçapa ou cruza além da boca (sem cair antes do chanfro)
       const hitPocket=d<p[2]*.92||(d<p[3]&&(b.x<-1||b.x>W+1||b.y<-1||b.y>H+1));
       if(hitPocket){
         const pi=POCK.indexOf(p);b.pk=pi;b.sl=all.filter(x=>x.out&&x!==b&&x.pk===pi).length;
         const of=OFF[b.sl%6];
         const spNow=Math.hypot(b.vx,b.vy);
-        // Duração proporcional à velocidade (queda instantânea/fluida em tacadas fortes)
         const dur=Math.max(105,Math.min(220,240-spNow*6));
         b.dp={x:b.x,y:b.y,cx:p[0]+of[0],cy:p[1]+of[1],t:performance.now(),d:dur};
         b.out=true;b.fo=++fcnt;b.vx=b.vy=0;pocketed.push(b);snd(90,.3,.85,'sine');
@@ -651,22 +646,18 @@ function draw(){
   ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle=ctx.createPattern(feltTex,'repeat');ctx.fillRect(0,0,W,H);ctx.restore();
 
-  // Preencher APENAS as frestas/triângulos internos entre as tabelas e as caçapas (preservando a borda de madeira externa)
   ctx.save();
   const feltPat=ctx.createPattern(feltTex,'repeat');
   const fillJaw=()=>{
-    // 4 cantos: apenas o triângulo interno voltado para o tapete
     ctx.beginPath();
     ctx.moveTo(0,0);ctx.lineTo(22,0);ctx.lineTo(0,22);ctx.closePath();
     ctx.moveTo(W,0);ctx.lineTo(W-22,0);ctx.lineTo(W,22);ctx.closePath();
     ctx.moveTo(0,H);ctx.lineTo(22,H);ctx.lineTo(0,H-22);ctx.closePath();
     ctx.moveTo(W,H);ctx.lineTo(W-22,H);ctx.lineTo(W,H-22);ctx.closePath();
-    // 2 cantos pequenos nos lábios das tabelas (entre a tabela e o buraco da caçapa)
     ctx.moveTo(-11,9);ctx.lineTo(9,-11);ctx.lineTo(20,0);ctx.lineTo(0,20);ctx.closePath();
     ctx.moveTo(W+11,9);ctx.lineTo(W-9,-11);ctx.lineTo(W-20,0);ctx.lineTo(W,20);ctx.closePath();
     ctx.moveTo(-11,H-9);ctx.lineTo(9,H+11);ctx.lineTo(20,H);ctx.lineTo(0,H-20);ctx.closePath();
     ctx.moveTo(W+11,H-9);ctx.lineTo(W-9,H+11);ctx.lineTo(W-20,H);ctx.lineTo(W,H-20);ctx.closePath();
-    // 2 caçapas do meio: apenas o vão entre as tabelas laterais
     ctx.rect(-11,H/2-22,11,44);
     ctx.rect(W,H/2-22,11,44);
     ctx.fill();
@@ -677,16 +668,12 @@ function draw(){
 
   const cu=(x,y,a,len,jL,jR)=>{
     const jy=11;ctx.save();ctx.translate(x,y);ctx.rotate(a);
-    // 1. Continuous cast shadow polygon on the felt
     const sg=ctx.createLinearGradient(0,0,0,9);sg.addColorStop(0,'rgba(0,0,0,.42)');sg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(-jL,-jy);ctx.lineTo(-jL-6,-jy+6);ctx.lineTo(-4,9);ctx.lineTo(len+4,9);ctx.lineTo(len+jR+6,-jy+6);ctx.lineTo(len+jR,-jy);ctx.closePath();ctx.fill();
-    // 2. Green cushion body with continuous felt texture
     const cg=ctx.createLinearGradient(0,-jy,0,0);cg.addColorStop(0,'#07401f');cg.addColorStop(.55,'#12803f');cg.addColorStop(1,'#1fa552');
     ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(-jL,-jy);ctx.lineTo(len+jR,-jy);ctx.lineTo(len,0);ctx.lineTo(0,0);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle=ctx.createPattern(feltTex,'repeat');ctx.fillRect(-jL,-jy,len+jL+jR,jy);ctx.restore();
-    // 3. Continuous top highlight line
     ctx.strokeStyle='rgba(190,255,215,.6)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-jL,-jy);ctx.lineTo(0,0);ctx.lineTo(len,0);ctx.lineTo(len+jR,-jy);ctx.stroke();
-    // 4. Subtle dark back edge against the mahogany wood rail
     ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-jL,-jy);ctx.lineTo(len+jR,-jy);ctx.stroke();ctx.restore();
   };
   const eC=20,hsC=18,L=H/2-hsC-eC,jC=11,jS=3.5;
@@ -702,7 +689,7 @@ function draw(){
   for(const x of [-22,W+22]){grupo(x,26,0,1);grupo(x,H-26,0,-1);grupo(x,H/2-28,0,-1);grupo(x,H/2+28,0,1);}
 
   for(const p of POCK){
-    const [cx,cy,r]=p,meio=cy===H/2,out=Math.atan2(meio?0:cy-H/2,cx-W/2);
+    const [cx,cy,r]=p;
     const hg=ctx.createRadialGradient(cx,cy,r*.1,cx,cy,r);hg.addColorStop(0,'#1b3b29');hg.addColorStop(1,'#091810');
     ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,r-1,0,7);ctx.clip();ctx.strokeStyle='rgba(185,164,126,.38)';ctx.lineWidth=1;
@@ -714,7 +701,6 @@ function draw(){
   const now=performance.now();
   for(const b of all){
     const q=b.dp;if(!q)continue;const u=(now-q.t)/(q.d||180);if(u>=1){b.dp=null;continue;}
-    // Ease-out suave para acompanhar a velocidade de entrada sem parecer pausada no início
     const ez=1-(1-u)*(1-u),x=q.x+(q.cx-q.x)*ez,y=q.y+(q.cy-q.y)*ez,s=1-.24*ez;
     ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.translate(-x,-y);ball({...b,x,y});
     ctx.fillStyle='rgba(0,0,0,'+(.12+.45*ez)+')';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.restore();
@@ -753,7 +739,6 @@ function draw(){
   ctx.restore();ctx.restore();
 }
 
-// ===== UI & MODALS =====
 function forceLandscape(){
   try{
     const el=document.documentElement;
@@ -765,29 +750,21 @@ function forceLandscape(){
           if(p&&p.then)p.then(()=>{fit();requestAnimationFrame(fit);setTimeout(fit,200);setTimeout(fit,500);}).catch(()=>{fit();});
         }
       }catch(e){}
-      fit();
-      requestAnimationFrame(fit);
-      setTimeout(fit,200);
-      setTimeout(fit,500);
+      fit();requestAnimationFrame(fit);setTimeout(fit,200);setTimeout(fit,500);
     };
     if(!document.fullscreenElement&&req){
       const res=req.call(el);
       if(res&&res.then)res.then(lock).catch(lock);
       else lock();
-    }else{
-      lock();
-    }
+    }else lock();
   }catch(e){fit();}
 }
+
 document.querySelectorAll('#menu button[data-m="cpu"]').forEach(b=>b.onclick=()=>{
   mode='cpu';lvl=+(b.dataset.l||1);try{localStorage.nick=myNick();}catch(e){}
   $('menu').style.display='none';
-  newGame();
-  fit();
-  forceLandscape();
-  setTimeout(fit,250);
-  setTimeout(fit,600);
-  setTimeout(fit,1000);
+  newGame();fit();forceLandscape();
+  setTimeout(fit,250);setTimeout(fit,600);setTimeout(fit,1000);
 });
 $('new').onclick=()=>{if(state==='menu'||state==='over'){$('menu').style.display='flex';return;}$('lvt').textContent='Se sair agora, a partida atual termina.';$('lvc').style.display='flex';};
 $('lvn').onclick=()=>$('lvc').style.display='none';
@@ -798,33 +775,10 @@ $('mute').onclick=e=>{mute=!mute;e.target.textContent='Som: '+(mute?'desligado':
 $('rank').onclick=()=>{$('rk').innerHTML='<div><span>1. '+myNick()+'</span><span>Offline</span></div>';};
 
 let deferredPrompt=null;
-(function setupManifest(){
-  try{
-    const m={
-      name:'Taco de Ouro',
-      short_name:'Taco de Ouro',
-      start_url:'./',
-      display:'fullscreen',
-      orientation:'landscape',
-      background_color:'#0b241c',
-      theme_color:'#0c3a22',
-      icons:[{
-        src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0c3a22"/><circle cx="96" cy="96" r="64" fill="#111" stroke="#d8b36a" stroke-width="8"/><circle cx="96" cy="96" r="30" fill="#f4f0e6"/><text x="96" y="109" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="38" fill="#111">8</text></svg>'),
-        sizes:'192x192',
-        type:'image/svg+xml',
-        purpose:'any maskable'
-      }]
-    };
-    const link=document.createElement('link');
-    link.rel='manifest';
-    link.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));
-    document.head.appendChild(link);
-  }catch(e){}
-})();
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();
-  deferredPrompt=e;
-});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
 $('installBtn').onclick=async()=>{
   if(deferredPrompt){
     deferredPrompt.prompt();
@@ -840,10 +794,7 @@ $('installBtn').onclick=async()=>{
     );
   }
 };
-window.addEventListener('appinstalled',()=>{
-  $('installBtn').style.display='none';
-  bubble('Jogo instalado na tela inicial!',2600);
-});
+window.addEventListener('appinstalled',()=>{$('installBtn').style.display='none';bubble('Jogo instalado na tela inicial!',2600);});
 
 QM.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{bubble(myNick()+': '+t);$('qmp').style.display='none';};$('qml').append(b);});
 $('qmb').onclick=()=>$('qmp').style.display='flex';$('qmx').onclick=()=>$('qmp').style.display='none';
@@ -859,7 +810,6 @@ $('cueb').onclick=()=>{
 };
 $('cuex').onclick=()=>$('cues').style.display='none';
 
-// ===== Avatar / Skins & Foto do celular =====
 function skin(emo,cor){
   const c=document.createElement('canvas');c.width=c.height=96;
   const x=c.getContext('2d'),g=x.createRadialGradient(34,28,6,48,48,80);
@@ -869,8 +819,7 @@ function skin(emo,cor){
   return c.toDataURL('image/jpeg',.8);
 }
 function setAv(q,data){
-  avImg[q]=data;
-  if(q===0){myAv=data;try{localStorage.avatar=data;}catch(e){}}
+  avImg[q]=data;if(q===0){myAv=data;try{localStorage.avatar=data;}catch(e){}}
   paintAv($('mav'),myAv,'+');trk='';tray();$('skins').style.display='none';
 }
 function genSkins(){
@@ -917,27 +866,16 @@ function timerTick(){
   const pct=act?Math.max(0,1-(Date.now()-tstart)/TLIM):0;
   const col=pct>.6?'#3fbf5f':pct>.35?'#f2c200':pct>.15?'#f07a14':'#d62b2b';
   const r=$('trg');
-  if(r){
-    r.setAttribute('stroke-dasharray',(pct*100)+' 100');
-    r.setAttribute('stroke',act?col:'transparent');
-  }
+  if(r){r.setAttribute('stroke-dasharray',(pct*100)+' 100');r.setAttribute('stroke',act?col:'transparent');}
   if(act&&pct<=0&&(state==='aim'||state==='place')){
-    placing=false;aimT=null;
-    if(state==='place')fixCue();
-    const p=turn;inHand=false;turn=1-p;
-    begin(nm(p)+': tempo esgotado. ');
+    placing=false;aimT=null;if(state==='place')fixCue();
+    const p=turn;inHand=false;turn=1-p;begin(nm(p)+': tempo esgotado. ');
   }
 }
 
 function loop(){
-  if(state==='roll'){
-    for(let i=0;i<N;i++)sub();
-    if(!moving())resolve();
-    hud();
-  }
-  draw();
-  timerTick();
-  requestAnimationFrame(loop);
+  if(state==='roll'){for(let i=0;i<N;i++)sub();if(!moving())resolve();hud();}
+  draw();timerTick();requestAnimationFrame(loop);
 }
 
 addEventListener('resize',fit);

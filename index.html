@@ -140,8 +140,11 @@ canvas{touch-action:none;display:block}
 #splash h1{margin:0;font:700 34px/1.05 Georgia,serif;color:#f7f2e4}
 #splash .sp-sub{margin:0;font:600 12px/1.2 "Trebuchet MS",Verdana,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#d8e6da;opacity:.88}
 #splash .sp-bar{width:min(240px,70vw);height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:14px}
-#splash .sp-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c99a3c,#f7dc92);animation:spLoad .95s ease-out forwards}
-@keyframes spLoad{0%{width:10%}100%{width:100%}}
+#splash .sp-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c99a3c,#f7dc92);animation:spLoad 5.9s ease-out forwards}
+@keyframes spLoad{0%{width:6%}100%{width:100%}}
+#splash .sp-con{margin:2px 0 0;font:600 14px "Trebuchet MS",Verdana,sans-serif;letter-spacing:.6px;color:#f4f0e6;opacity:.92}
+#splash .sp-con span::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:spDots 1.2s steps(1,end) infinite}
+@keyframes spDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 </style>
 </head>
 <body>
@@ -150,7 +153,9 @@ canvas{touch-action:none;display:block}
     <div class="sp-b8"><b>8</b></div>
     <h1>Taco de Ouro</h1>
     <p class="sp-sub">Mire, Puxe, Caçape</p>
-    <div class="ver">versão 28/12 v11 · GitHub</div>
+    <div class="ver">versão 28/12 v12 · GitHub</div>
+    <p class="sp-con" role="status">Conectando<span></span></p>
+    <div class="sp-bar"><i></i></div>
   </div>
 </div>
 <script>
@@ -165,7 +170,7 @@ canvas{touch-action:none;display:block}
   }
   sp.addEventListener('click',hideSplash);
   sp.addEventListener('touchstart',hideSplash,{passive:true});
-  setTimeout(hideSplash,1000);
+  setTimeout(hideSplash,6000);
 })();
 </script>
 
@@ -240,7 +245,7 @@ canvas{touch-action:none;display:block}
       <div id="err"></div>
       <div id="rk"></div>
     </div>
-    <div class="ver">versão 28/12 v11 · GitHub</div>
+    <div class="ver">versão 28/12 v12 · GitHub</div>
   </div>
 </div>
 

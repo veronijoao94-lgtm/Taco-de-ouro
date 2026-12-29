@@ -52,8 +52,8 @@ canvas{touch-action:none;display:block}
 .card button{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:12px;font:inherit;font-size:16px;cursor:pointer}
 
 /* ===== Compact Clean Landscape Menu ===== */
-#menu{background:linear-gradient(rgba(10,6,4,.58),rgba(8,22,17,.72)),url('fundo-menu.jpg') center/cover no-repeat,radial-gradient(ellipse at 50% 25%,#26735f,#0f3a33 72%);align-items:center;justify-content:center;overflow:auto;padding:env(safe-area-inset-top,8px) 14px env(safe-area-inset-bottom,8px);color:#f4f0e6}
-#menu .card{background:rgba(12,18,15,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(216,179,106,.42);box-shadow:0 20px 50px rgba(0,0,0,.62);color:#f4f0e6;width:min(680px,96%);max-height:none;overflow:visible;margin:auto;padding:14px 18px;gap:10px}
+#menu{background:linear-gradient(rgba(10,6,4,.22),rgba(8,22,17,.35)),url('fundo-menu.jpg') center/cover no-repeat,radial-gradient(ellipse at 50% 25%,#26735f,#0f3a33 72%);align-items:center;justify-content:center;overflow:auto;padding:env(safe-area-inset-top,8px) 14px env(safe-area-inset-bottom,8px);color:#f4f0e6}
+#menu .card{background:rgba(12,18,15,.22);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(216,179,106,.38);box-shadow:0 12px 32px rgba(0,0,0,.4);color:#f4f0e6;width:min(680px,96%);max-height:none;overflow:visible;margin:auto;padding:14px 18px;gap:10px}
 #menu .logo{display:flex;align-items:center;gap:10px;margin-bottom:2px}
 #menu .b8{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5a5a,#111 62%);border:1.5px solid rgba(216,179,106,.55);display:grid;place-items:center;box-shadow:0 5px 12px rgba(0,0,0,.5);flex:none}
 #menu .b8 b{width:20px;height:20px;border-radius:50%;background:#f4f0e6;color:#111;display:grid;place-items:center;font:700 13px Georgia,serif}
@@ -74,7 +74,7 @@ canvas{touch-action:none;display:block}
 #menu #err{font-size:12px;color:#ffb4a8;min-height:0}
 #menu #rk div{border-color:rgba(244,240,230,.18);color:#f4f0e6}
 #menu .ma,#menu .mb{display:flex;flex-direction:column;gap:8px;min-width:0}
-#menu .gbox,#menu .offbox{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(244,240,230,.24);border-radius:12px;padding:8px 10px;background:rgba(0,0,0,.18)}
+#menu .gbox,#menu .offbox{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(244,240,230,.22);border-radius:12px;padding:8px 10px;background:rgba(0,0,0,.12)}
 #menu .mo{text-align:left;margin:0;color:#f4f0e6;font-size:11px;font-weight:700;letter-spacing:.5px}
 #menu .ver{text-align:center;font-size:11px;opacity:.55;margin-top:2px;grid-column:1/-1}
 #menu button:focus-visible,#menu input:focus-visible{outline:2px solid #d8b36a;outline-offset:2px}
@@ -125,7 +125,7 @@ canvas{touch-action:none;display:block}
 #cues{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.7);align-items:center;justify-content:center;padding:16px}
 #cuel button{display:flex;align-items:center;gap:10px;border:2px solid transparent}
 #cuel button[aria-pressed=true]{border-color:#d8b36a}
-#cuel i{flex:1;height:8px;border-radius:4px}
+#cuel i{flex:1;height:10px;border-radius:99px 4px 4px 99px;box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.35)}
 #spb{display:none;position:fixed;inset:0;z-index:7;background:rgba(10,8,6,.75);align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;padding:12px}
 #spbig{position:relative;flex:none;width:min(66vh,66vw,260px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);touch-action:none;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) center/1px 100% no-repeat,linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)) center/100% 1px no-repeat,radial-gradient(circle at 35% 30%,#fff,#ece6d6 60%,#bdb6a4)}
 #spbig i{position:absolute;width:9%;height:9%;border-radius:50%;background:#d62b2b;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #fff}
@@ -140,11 +140,8 @@ canvas{touch-action:none;display:block}
 #splash h1{margin:0;font:700 34px/1.05 Georgia,serif;color:#f7f2e4}
 #splash .sp-sub{margin:0;font:600 12px/1.2 "Trebuchet MS",Verdana,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#d8e6da;opacity:.88}
 #splash .sp-bar{width:min(240px,70vw);height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:14px}
-#splash .sp-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c99a3c,#f7dc92);animation:spLoad 5.9s ease-out forwards}
-@keyframes spLoad{0%{width:6%}100%{width:100%}}
-#splash .sp-con{margin:2px 0 0;font:600 14px "Trebuchet MS",Verdana,sans-serif;letter-spacing:.6px;color:#f4f0e6;opacity:.92}
-#splash .sp-con span::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:spDots 1.2s steps(1,end) infinite}
-@keyframes spDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+#splash .sp-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c99a3c,#f7dc92);animation:spLoad .95s ease-out forwards}
+@keyframes spLoad{0%{width:10%}100%{width:100%}}
 </style>
 </head>
 <body>
@@ -153,9 +150,6 @@ canvas{touch-action:none;display:block}
     <div class="sp-b8"><b>8</b></div>
     <h1>Taco de Ouro</h1>
     <p class="sp-sub">Mire, Puxe, Caçape</p>
-    <div class="ver">versão 28/12 v12 · GitHub</div>
-    <p class="sp-con" role="status">Conectando<span></span></p>
-    <div class="sp-bar"><i></i></div>
   </div>
 </div>
 <script>
@@ -170,7 +164,7 @@ canvas{touch-action:none;display:block}
   }
   sp.addEventListener('click',hideSplash);
   sp.addEventListener('touchstart',hideSplash,{passive:true});
-  setTimeout(hideSplash,6000);
+  setTimeout(hideSplash,1000);
 })();
 </script>
 
@@ -245,7 +239,6 @@ canvas{touch-action:none;display:block}
       <div id="err"></div>
       <div id="rk"></div>
     </div>
-    <div class="ver">versão 28/12 v12 · GitHub</div>
   </div>
 </div>
 
@@ -629,6 +622,90 @@ function ball(b){
   ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(x-R*.38,y-R*.44,R*.16,R*.1,-.7,0,7);ctx.fill();
 }
 
+function drawCueStick(x,y,a,off,T){
+  const ang=a+Math.PI;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(ang);
+
+  const len=224;
+  const rTip=1.8,rButt=4.4;
+  const taperAt=r=>rTip+(rButt-rTip)*(r/len);
+
+  // Sombra projetada no feltro
+  ctx.save();
+  ctx.translate(2.5,5.5);
+  ctx.fillStyle='rgba(0,0,0,.34)';
+  ctx.beginPath();
+  ctx.moveTo(off,-rTip);
+  ctx.lineTo(off+len,-rButt);
+  ctx.lineTo(off+len,rButt);
+  ctx.lineTo(off,rTip);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  const seg=(s0,s1,fill)=>{
+    const w0=taperAt(s0),w1=taperAt(s1);
+    ctx.fillStyle=fill;
+    ctx.beginPath();
+    ctx.moveTo(off+s0,-w0);
+    ctx.lineTo(off+s1,-w1);
+    ctx.lineTo(off+s1,w1);
+    ctx.lineTo(off+s0,w0);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  // Gradiente cilíndrico 3D para dar volume ao taco
+  const cyl=(c0,c1,c2)=>{
+    const g=ctx.createLinearGradient(0,-rButt,0,rButt);
+    g.addColorStop(0,c0);
+    g.addColorStop(.32,c1);
+    g.addColorStop(.72,c2);
+    g.addColorStop(1,'rgba(0,0,0,.78)');
+    return g;
+  };
+
+  // Ponteira de giz azul
+  seg(0,4.5,cyl('#1d4fa3','#4c93ff','#163b7a'));
+  // Virola (ferrule) marfim
+  seg(4.5,11.5,cyl('#d8d2c5','#ffffff','#bdb5a5'));
+  // Anel de acabamento fino
+  seg(11.5,13,'#1a1a1a');
+  // Haste principal (madeira)
+  seg(13,124,cyl(T[1],'#fff1cf',T[1]));
+  // Rosca/anel decorativo central
+  seg(124,132,cyl(T[3],'#fff8e6',T[3]));
+  // Cabo (butt)
+  seg(132,208,cyl(T[2],T[2],'#0f0f0f'));
+  // Anel metálico próximo à base
+  seg(208,214,cyl('#b5b5b5','#ffffff','#6e6e6e'));
+  // Borracha da base (bumper)
+  seg(214,len,cyl('#2c2c2c','#4a4a4a','#0d0d0d'));
+
+  // Brilho especular contínuo ao longo do taco
+  ctx.strokeStyle='rgba(255,255,255,.32)';
+  ctx.lineWidth=.9;
+  ctx.beginPath();
+  ctx.moveTo(off+5,-rTip*.5);
+  ctx.lineTo(off+len-4,-rButt*.48);
+  ctx.stroke();
+
+  // Contorno suave para recorte nítido sobre o feltro
+  ctx.strokeStyle='rgba(0,0,0,.35)';
+  ctx.lineWidth=.7;
+  ctx.beginPath();
+  ctx.moveTo(off,-rTip);
+  ctx.lineTo(off+len,-rButt);
+  ctx.lineTo(off+len,rButt);
+  ctx.lineTo(off,rTip);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function draw(){
   if(state!=='aim'){powerP=0;powD=false;}
   if(state!=='ai')remoteAim=null;
@@ -693,6 +770,16 @@ function draw(){
   for(const y of [-22,H+22]){grupo(26,y,1,0);grupo(W-26,y,-1,0);}
   for(const x of [-22,W+22]){grupo(x,26,0,1);grupo(x,H-26,0,-1);grupo(x,H/2-28,0,-1);grupo(x,H/2+28,0,1);}
 
+  // Pontos de mira (diamantes/sights) na moldura de madeira para cálculo de tabela
+  const sight=(x,y)=>{
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(x+.5,y+.8,3.6,0,7);ctx.fill();
+    const sg=ctx.createRadialGradient(x-1,y-1,.4,x,y,3.4);
+    sg.addColorStop(0,'#fff');sg.addColorStop(.55,'#d9dee3');sg.addColorStop(1,'#6f7780');
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();
+  };
+  for(const i of [1,2,3])for(const y of [-22,H+22])sight(i*W/4,y);
+  for(const i of [1,2,3,5,6,7])for(const x of [-22,W+22])sight(x,i*H/8);
+
   for(const p of POCK){
     const [cx,cy,r]=p;
     const hg=ctx.createRadialGradient(cx,cy,r*.1,cx,cy,r);hg.addColorStop(0,'#1b3b29');hg.addColorStop(1,'#091810');
@@ -733,9 +820,8 @@ function draw(){
         }
       }
       ctx.restore();
-      const off=R+6+q.p*58,ex=Math.cos(q.a),ey=Math.sin(q.a),T=CUES[cueSel];
-      const segCue=(a,b,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(cue.x-ex*(off+a),cue.y-ey*(off+a));ctx.lineTo(cue.x-ex*(off+b),cue.y-ey*(off+b));ctx.stroke();};
-      segCue(0,4,'#2b6fd6',3);segCue(4,10,'#f4f0e6',3.5);segCue(10,126,T[1],4);segCue(126,133,T[3],5);segCue(133,210,T[2],5.5);
+      const off=R+6+q.p*58,T=CUES[cueSel];
+      drawCueStick(cue.x,cue.y,q.a,off,T);
     }
     if(state==='place'&&shots===0){ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(0,H*.75,W,H*.25);}
     if(state==='place'){ctx.strokeStyle=free(cue.x,cue.y)?'rgba(244,240,230,.92)':'#d62b2b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cue.x,cue.y,R+4,0,7);ctx.stroke();}
@@ -807,7 +893,8 @@ $('qmb').onclick=()=>$('qmp').style.display='flex';$('qmx').onclick=()=>$('qmp')
 $('cueb').onclick=()=>{
   $('cuel').replaceChildren(...CUES.map((c,i)=>{
     const b=document.createElement('button'),a=document.createElement('span'),v=document.createElement('i');
-    a.textContent=c[0];v.style.background='linear-gradient(90deg,'+c[2]+' 35%,'+c[3]+' 35% 42%,'+c[1]+' 42%)';
+    a.textContent=c[0];
+    v.style.background='linear-gradient(90deg,#2b6fd6 0 3%,#f4f0e6 3% 7%,'+c[1]+' 7% 58%,'+c[3]+' 58% 63%,'+c[2]+' 63% 96%,#1d1d1d 96%)';
     b.setAttribute('aria-pressed',i===cueSel);b.append(a,v);
     b.onclick=()=>{cueSel=i;try{localStorage.cue=i;}catch(e){}$('cues').style.display='none';};return b;
   }));
